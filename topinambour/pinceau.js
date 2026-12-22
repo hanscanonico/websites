@@ -81,7 +81,7 @@ class Peintre {
   }
   // plusieurs formes fondues en une seule silhouette
   union(formes, c, o = {}) {
-    const { x, k } = this, q = formes.map(f => f.d ? f : this.courbe(f, true));
+    const { x, k } = this, sens = q => q.reduce((s, [a, b], i) => { const [c, d] = q[(i + 1) % q.length]; return s + a * d - c * b; }, 0) < 0 ? q.slice().reverse() : q, q = formes.map(f => sens(this.courbe(f, true))); // toutes dans le même sens, sinon leurs recouvrements font des trous dans le lavis
     for (const f of q) this.contour(f, this.e * 2.1, o.l || this.L);
     x.fillStyle = EMAIL; for (const f of q) { x.beginPath(); this.chemin(f); x.closePath(); x.fill(); }
     this.lavis(q, c, o.ombre === undefined ? 2 : o.ombre); return this;
@@ -230,20 +230,57 @@ const COINS = [
   p => { p.rond(4.4, 4.4, 3.4, 'r', { ombre: 1, t: .7 }); p.trait([[2, 2], [.6, .6]], 1.1, 'k'); p.feuille(2, 2, -4, 6, 'o', 'g', { nerf: 0 }); p.feuille(2, 2, -86, 6, 'o', 'g', { nerf: 0 }); },
   p => { p.rond(0, 0, 9.4, 'b', { ombre: 0, t: .7 }); p.rond(0, 0, 6.4, 'w', { ombre: 0, t: .5 }); p.rond(0, 0, 3.4, 'r', { ombre: 0, t: .6 }); },
 ];
-const SAISONS = ['automne', 'hiver', 'printemps', 'ete'];
-// jour : de 0 (1er vendémiaire) à 365 (jour de la Révolution)
-function carreau(ctx, T, jour, dessin, o = {}) {
-  const mois = Math.floor(jour / 30), graine = jour + 1, r = hasard(graine * 7 + 3), couche = document.createElement('canvas'); couche.width = couche.height = T;
-  TEINTES = GAMMES[mois > 11 ? 'fete' : SAISONS[Math.floor(mois / 3)]];
-  // l'émail n'est jamais deux fois le même blanc
-  const l = 96.6 + r() * 1.6; ctx.fillStyle = `hsl(${190 + r() * 40} ${8 + r() * 10}% ${l}%)`; ctx.fillRect(0, 0, T, T);
-  const g = ctx.createLinearGradient(0, 0, T, T); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(.12, 'rgba(255,255,255,0)'); g.addColorStop(.86, 'rgba(90,110,140,0)'); g.addColorStop(1, 'rgba(90,110,140,.17)'); ctx.fillStyle = g; ctx.fillRect(0, 0, T, T);
-  const x = couche.getContext('2d');
-  if (o.coins !== 0) { const p = new Peintre(x, T, graine + 500); for (let i = 0; i < 4; i++) { x.save(); x.translate(T / 2, T / 2); x.rotate(i * Math.PI / 2); x.translate(-T / 2, -T / 2); COINS[mois](p); x.restore(); } }
-  x.save(); x.translate(T * .055, T * .055); x.scale(.89, .89); dessin(new Peintre(x, T, graine), T); x.restore();
-  x.globalCompositeOperation = 'destination-out'; x.globalAlpha = T > 200 ? .75 : .4; const s = 256 * Math.max(1, T / 420); for (let i = 0; i < T; i += s) for (let j = 0; j < T; j += s) x.drawImage(GRAIN(), i, j, s, s);
-  // le cobalt fuse un peu dans l'émail : la même image, réduite puis agrandie, sous la vraie
-  const m = Math.max(8, Math.round(T / (T > 200 ? 7 : 3.2))), flou = document.createElement('canvas'); flou.width = flou.height = m; const y = flou.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(couche, 0, 0, m, m);
-  ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = .38; ctx.drawImage(flou, 0, 0, T, T); ctx.globalAlpha = .97; ctx.drawImage(couche, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  for (let i = r() * 4 | 0; i > 0; i--) { ctx.fillStyle = 'rgba(76,42,70,.4)'; ctx.beginPath(); ctx.arc(r() * T, r() * T, T * (.0015 + r() * .003), 0, TAU); ctx.fill(); }
+const SAISONS = ['automne', 'hiver', 'printemps', 'ete'], saison = jour => jour > 359 ? 'fete' : SAISONS[Math.floor(jour / 90)];
+const toile = (n, w, h = w) => { const c = toile[n] || (toile[n] = document.createElement('canvas')); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } else c.getContext('2d').clearRect(0, 0, w, h); return c; }; // des brouillons qu'on réutilise
+
+// l'émail n'est jamais deux fois le même blanc ; les bords sont un peu arrondis, le haut prend la lumière
+function email(ctx, x, y, T, r) {
+  const g = ctx.createLinearGradient(x, y, x + T * (.6 + r() * .8), y + T), e = Math.max(1.5, T * .017), voile = (X, Y, L, H, c) => { ctx.fillStyle = c; ctx.fillRect(X, Y, L, H); };
+  voile(x, y, T, T, `hsl(${200 + r() * 30} ${10 + r() * 16}% ${97.4 + r() * 1.5}%)`); g.addColorStop(0, 'rgba(255,255,255,.7)'); g.addColorStop(1, `rgba(150,170,205,${.015 + r() * .055})`); voile(x, y, T, T, g);
+  for (const [q, a] of [[2.2, .35], [1, .75]]) { voile(x, y, T, e * q, `rgba(255,255,255,${a})`); voile(x, y, e * q, T, `rgba(255,255,255,${a})`); }
+  for (const [q, a] of [[2.6, .05], [1.3, .09]]) { voile(x, y + T - e * q, T, e * q, `rgba(70,95,140,${a})`); voile(x + T - e * q, y, e * q, T, `rgba(70,95,140,${a})`); }
+}
+// le dessin seul, sur un fond transparent. jour : de 0 (1er vendémiaire) à 365 (jour de la Révolution)
+function tracer(x, T, jour, o = {}) {
+  TEINTES = GAMMES[saison(jour)];
+  if (o.coins !== 0) { const p = new Peintre(x, T, jour + 501), motif = COINS[Math.floor(jour / 30)]; for (let i = 0; i < 4; i++) { x.save(); x.translate(T / 2, T / 2); x.rotate(i * Math.PI / 2); x.translate(-T / 2, -T / 2); motif(p); x.restore(); } }
+  // chaque dessin remplit au mieux la place : tout le carreau, ou ce qu'en laisse le nom
+  const [g, h, d, b] = CADRES[jour].map(v => v / 100), [G, H, D, B] = o.nom ? [.055, .045, .945, .8] : [.06, .06, .94, .94], e = Math.min(o.nom ? .98 : 1.02, (D - G) / (d - g), (B - H) / (b - h)), entre = (v, m, M) => Math.max(Math.min(m, M), Math.min(Math.max(m, M), v));
+  x.save(); x.translate(T * entre((1 - e) / 2, G - e * g, D - e * d), T * entre(o.nom ? B - e * Math.max(b, .88) : (1 - e) / 2, H - e * h, B - e * b)); x.scale(e, e); DESSIN[jour](new Peintre(x, T, jour + 1), T); x.restore();
+}
+// la cuisson : la couleur prend du grain, puis fuse un peu dans l'émail (la même image, réduite et agrandie, sous la vraie)
+function cuire(ctx, T, couche) {
+  const x = couche.getContext('2d'), s = 256 * Math.max(1, T / 420), m = Math.max(8, Math.round(T / (T > 200 ? 7 : 3.2))), flou = toile('flou', m);
+  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = T > 200 ? .75 : .4; for (let i = 0; i < T; i += s) for (let j = 0; j < T; j += s) x.drawImage(GRAIN(), i, j, s, s); x.restore();
+  const y = flou.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(couche, 0, 0, m, m);
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = .38; ctx.drawImage(flou, 0, 0, T, T); ctx.globalAlpha = .97; ctx.drawImage(couche, 0, 0); ctx.restore();
+}
+function carreau(ctx, T, jour, o = {}) {
+  const r = hasard((jour + 1) * 7 + 3), c = toile('couche', T); email(ctx, 0, 0, T, r); tracer(c.getContext('2d'), T, jour, o); cuire(ctx, T, c);
+  for (let i = r() * 3 | 0; i > 0; i--) { ctx.fillStyle = 'rgba(76,42,70,.35)'; ctx.beginPath(); ctx.arc(r() * T, r() * T, T * (.0015 + r() * .003), 0, TAU); ctx.fill(); } // une piqûre dans l'émail
+}
+
+/* Peindre sous les yeux du visiteur : on note tous les ordres donnés au contexte, puis on les redonne coup par coup. */
+function noter(fait) {
+  const ordres = [], x = {}; let coups = 0;
+  for (const m of ['save', 'restore', 'translate', 'rotate', 'scale', 'beginPath', 'closePath', 'moveTo', 'lineTo', 'quadraticCurveTo', 'arc', 'clip', 'fill', 'stroke']) x[m] = (...a) => { ordres.push([m, a]); if (m === 'fill' || m === 'stroke') coups++; };
+  for (const p of ['fillStyle', 'strokeStyle', 'globalAlpha', 'lineWidth', 'lineCap', 'lineJoin']) Object.defineProperty(x, p, { set: v => { ordres.push([p, v]); } });
+  fait(x); return { ordres, coups };
+}
+const enCours = new WeakMap();
+// fond : 'email' peint aussi le carreau ; sinon on laisse du blanc, que la page multiplie avec le mur
+function peindre(canvas, T, jour, o = {}) {
+  cancelAnimationFrame(enCours.get(canvas)); canvas.width = canvas.height = T;
+  const ctx = canvas.getContext('2d'), fond = () => { if (o.fond === 'email') email(ctx, 0, 0, T, hasard((jour + 1) * 7 + 3)); else { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, T, T); } };
+  if (!o.duree) { fond(); const c = toile('couche', T); tracer(c.getContext('2d'), T, jour, o); cuire(ctx, T, c); return Promise.resolve(); }
+  const { ordres, coups } = noter(x => tracer(x, T, jour, o)), couche = document.createElement('canvas'), cx = couche.getContext('2d'); couche.width = couche.height = T; let i = 0, fait = 0, debut;
+  return new Promise(ok => {
+    const image = t => {
+      debut = debut || t; const but = Math.min(1, (t - debut) / o.duree) * coups;
+      while (i < ordres.length && (fait < but || but >= coups)) { const [m, a] = ordres[i++]; if (Array.isArray(a)) { cx[m](...a); if (m === 'fill' || m === 'stroke') fait++; } else cx[m] = a; }
+      const c = toile('copie', T); c.getContext('2d').drawImage(couche, 0, 0); fond(); cuire(ctx, T, c);
+      if (i < ordres.length) enCours.set(canvas, requestAnimationFrame(image)); else ok();
+    };
+    fond(); enCours.set(canvas, requestAnimationFrame(image));
+  });
 }
