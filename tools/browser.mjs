@@ -1,0 +1,56 @@
+// Finds a playwright-core and a headless Chromium, wherever this machine keeps them.
+import { createRequire } from 'node:module';
+import { existsSync, readdirSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import path from 'node:path';
+import os from 'node:os';
+
+const require = createRequire(import.meta.url);
+const home = os.homedir();
+const list = d => existsSync(d) ? readdirSync(d) : [];
+
+function library() {
+  const npx = path.join(home, '.npm/_npx');
+  const tries = [process.env.PLAYWRIGHT_CORE, 'playwright-core', ...list(npx).map(d => path.join(npx, d, 'node_modules/playwright-core'))].filter(Boolean);
+  for (const t of tries) { try { return require(t); } catch {} }
+  throw new Error('playwright-core not found: run `npm install --no-save playwright-core`, or set PLAYWRIGHT_CORE to its folder');
+}
+function shell() { // any build already in Playwright's cache will do
+  const cache = path.join(home, process.platform === 'darwin' ? 'Library/Caches/ms-playwright' : '.cache/ms-playwright');
+  for (const d of list(cache).filter(d => d.startsWith('chromium_headless_shell-')).sort().reverse())
+    for (const sub of list(path.join(cache, d))) { const p = path.join(cache, d, sub, 'chrome-headless-shell'); if (existsSync(p)) return p; }
+}
+export const launch = (gl = false) => library().chromium.launch({
+  executablePath: process.env.CHROMIUM || shell(),
+  args: gl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [],
+});
+export function address(target) {
+  if (/^https?:|^file:/.test(target)) return target;
+  const p = path.resolve(target);
+  return pathToFileURL(existsSync(path.join(p, 'index.html')) ? path.join(p, 'index.html') : p).href;
+}
+// opens a page and keeps a list of everything that goes wrong on it
+export async function open(browser, url, { w, h, dpr = 1, dark = false, reduced = false, wait = 700 }) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, colorScheme: dark ? 'dark' : 'light', reducedMotion: reduced ? 'reduce' : 'no-preference', hasTouch: w < 500, isMobile: w < 500 });
+  const page = await ctx.newPage(), problems = [];
+  page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') problems.push(`${m.type()}: ${m.text()}`); });
+  page.on('pageerror', e => problems.push('exception: ' + (e.stack || e.message)));
+  page.on('requestfailed', r => problems.push('request failed: ' + r.url()));
+  await page.goto(url, { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready.then(() => {}));
+  await page.waitForTimeout(wait);
+  return { ctx, page, problems };
+}
+export async function overflow(page, problems) {
+  const o = await page.evaluate(() => {
+    const W = document.documentElement.clientWidth, out = [];
+    if (document.documentElement.scrollWidth > W + 1) for (const e of document.querySelectorAll('body *')) {
+      const r = e.getBoundingClientRect();
+      if (r.width && r.right > W + 1 && getComputedStyle(e).position !== 'fixed') out.push(`${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).join('.') : ''} to ${Math.round(r.right)}`);
+      if (out.length > 6) break;
+    }
+    return { sw: document.documentElement.scrollWidth, W, out, height: document.documentElement.scrollHeight };
+  });
+  if (o.sw > o.W + 1) problems.push(`sideways overflow ${o.sw} > ${o.W}: ${o.out.join(' | ')}`);
+  return o.height;
+}

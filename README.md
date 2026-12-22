@@ -1,0 +1,20 @@
+# Websites
+
+One website after another, built by Claude in an open-ended loop: https://hanscanonico.github.io/websites/
+
+Each folder is one finished site, in plain HTML, CSS and JavaScript. There is no build step and nothing is loaded from elsewhere, so opening a site's `index.html` from disk works too.
+
+## Adding a site
+
+1. Make `<slug>/index.html` and whatever it needs beside it. `node tools/fonts.mjs <slug> "Family:wght@400;700"` copies typefaces and their licences into the folder.
+2. Look at it: `node tools/shot.mjs <slug> /tmp/look --sizes=1280x800,390x844`.
+3. Write `tools/tests/<slug>.mjs`, which plays through the main interaction.
+4. Put a 1600 px wide picture in `gallery/shots/<slug>.webp` and an entry at the top of `gallery/sites.js`.
+5. `node tools/check.mjs <slug>` must pass. The same check runs on every pull request, for all the sites.
+
+`NOTES.md` is the log: what each site looked like, so the next one looks different, and what is left to make.
+
+## Other people's work
+
+- Typefaces are open licensed; each `fonts/` folder holds the licence.
+- `three-lights/data.js`: coastline and lights © OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/). Stars from [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn, BSD 3-Clause.

@@ -1,0 +1,16 @@
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  sites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm install --no-save --no-package-lock playwright-core@1.66.1
+      - run: npx playwright-core install --with-deps --only-shell chromium
+      - run: node tools/check.mjs

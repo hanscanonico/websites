@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three lights</title>
+<meta name="claude:search" content="A night navigation game off Brittany. You are lost in the Iroise Sea: turn to the horizon, recognise real lighthouses by their flash rhythm, take three bearings and plot where you are on a nautical chart. Also explains how to read a light, shows all 27 lighthouse rhythms side by side, and lets you play them as music.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+<section class="bridge" id="bridge" data-step="cover" aria-label="Find your position">
+  <div class="chart" id="chart">
+    <canvas id="map" aria-hidden="true"></canvas>
+    <div class="lights" id="lights"></div>
+    <div class="cartouche" id="cartouche">
+      <h1>Three lights</h1>
+      <p class="place">The Iroise Sea, off the western tip of Brittany</p>
+      <p>It is night and the GPS is dead. You are somewhere on this chart. The lighthouses on the horizon are flashing their real rhythms: recognise three and you know where you are.</p>
+      <button class="go" id="start" type="button">Take the watch</button><br>
+      <a class="first" href="#read">Learn to read a light first</a>
+      <div class="scale" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><span>5 nautical miles</span></div>
+    </div>
+    <div class="tools">
+      <button id="lamp" type="button" aria-pressed="false">Red lamp</button>
+      <button id="zin" type="button" aria-label="Zoom in">+</button>
+      <button id="zout" type="button" aria-label="Zoom out">−</button>
+    </div>
+  </div>
+
+  <div class="sight" id="sight">
+    <canvas id="scene" tabindex="0" role="slider" aria-label="Direction you are looking" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas>
+    <p class="sky" id="sky"></p>
+    <button id="sound" class="ghost" type="button" aria-pressed="false">Sound</button>
+  </div>
+
+  <div class="recorder"><canvas id="tape" aria-hidden="true"></canvas><p id="tapelabel"></p></div>
+
+  <div class="log" id="log">
+    <div class="say" id="say" aria-live="polite"></div>
+    <ol class="lines" id="lines"></ol>
+  </div>
+</section>
+
+<section class="read" id="read">
+  <div class="wrap">
+    <h2>How to read a light</h2>
+    <p class="lead">No two neighbouring lighthouses flash alike. The chart prints each one’s rhythm next to it, in a shorthand that takes a minute to learn. This is Le Stiff, on the cliffs of Ouessant.</p>
+    <div class="anatomy">
+      <div class="lampbox"><i class="lampdot" data-light="stiff"></i></div>
+      <dl>
+        <div><dt>Fl</dt><dd>Flashing. The dark lasts longer than the light.</dd></div>
+        <div><dt>(2)</dt><dd>Flashes come in pairs.</dd></div>
+        <div><dt>R</dt><dd>Red. G is green. White is so common that the chart leaves it out.</dd></div>
+        <div><dt>20s</dt><dd>The whole pattern starts again every twenty seconds.</dd></div>
+        <div><dt>85m</dt><dd>The lamp is 85 metres above high water.</dd></div>
+        <div><dt>24M</dt><dd>On a clear night it carries 24 nautical miles.</dd></div>
+      </dl>
+    </div>
+    <h3>The six rhythms</h3>
+    <ul class="kinds" id="kinds"></ul>
+    <div class="twocol">
+      <div>
+        <h3>Colours that depend on where you stand</h3>
+        <p>Kéréon is white from most of the sea and red from the rest. La Vieille is cut into nine slices of white, red and green. Panes of coloured glass split the light into sectors, so the colour you see already narrows down where you are.</p>
+      </div>
+      <div>
+        <h3>Why the chart’s ink is purple</h3>
+        <p>A white lamp on the chart table ruins your night vision, so ships read charts by red light. Under it, pure magenta vanishes. The UK Hydrographic Office found this out when it introduced the colour, and mixed some black into the ink. Press “Red lamp” on the chart: the land tint disappears, the magenta stays, and after a few seconds your eyes find more stars.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="score" id="all">
+  <div class="wrap">
+    <h2>One minute of the Iroise</h2>
+    <p class="lead">All 27 lights, north at the top. The line crosses sixty seconds of night; every mark is a lamp that is lit.</p>
+    <p class="play"><button id="play" type="button" aria-pressed="false">Play the coast</button> <span>Each light sounds a note when it comes on. The further it carries, the deeper the note.</span></p>
+    <div class="roll" id="roll"></div>
+  </div>
+</section>
+
+<section class="hat">
+  <div class="wrap">
+    <div>
+      <h2>You are probably not in the triangle</h2>
+      <p>Two bearings always cross at a point, right or wrong. The third tells you whether to believe it. In practice three lines never quite meet: they leave a small triangle that sailors call a cocked hat, and everyone’s instinct is to put the boat inside it.</p>
+      <p>If each line is as likely to pass on one side of you as the other, the boat is inside only one time in four. Navigation manuals have said so since 1938. A full proof was published in 2021.</p>
+      <p class="play"><button id="fix1" type="button">Take one fix</button> <button id="fix200" type="button">Take 200 fixes</button></p>
+      <p class="tally" id="tally" aria-live="polite"></p>
+    </div>
+    <canvas id="hat" role="img" aria-label="Triangles made by three slightly wrong bearings, drawn around the true position of the boat"></canvas>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Caution</h2>
+    <p>This is a game, not a chart. Harbour lights, leading lights and buoys are left out, and the blue edge along the coast is decoration, not soundings. The stars and the moon are where they really are tonight.</p>
+    <h2>Sources</h2>
+    <ul>
+      <li>Coastline, light positions, rhythms, sectors, heights and ranges: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, December 2026.</li>
+      <li>Lighthouse histories: Wikipedia, articles on <a href="https://fr.wikipedia.org/wiki/Phare_de_la_Jument">La Jument</a>, <a href="https://en.wikipedia.org/wiki/Ar_Men">Ar-Men</a>, <a href="https://fr.wikipedia.org/wiki/Phare_de_K%C3%A9r%C3%A9on">Kéréon</a>, <a href="https://en.wikipedia.org/wiki/La_Vieille">La Vieille</a>, <a href="https://fr.wikipedia.org/wiki/Phare_de_l%27%C3%8Ele_Vierge">Île Vierge</a> and their neighbours.</li>
+      <li>Magenta ink: UK Hydrographic Office, <a href="https://web.archive.org/web/2020/https://www.iho.int/mtg_docs/com_wg/CSPCWG/CSPCWG7/CSPCWG7-09.2A_Colours_under_bridge_lights.pdf">Colours under bridge lighting</a>, 2010.</li>
+      <li>One in four: Bárány, Steiger and Toledo, <a href="https://arxiv.org/abs/2007.06838">The cocked hat</a>, Journal of Navigation, 2021.</li>
+      <li>Stars: Hipparcos positions from <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>.</li>
+    </ul>
+  </div>
+</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
