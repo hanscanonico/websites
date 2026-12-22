@@ -1,5 +1,8 @@
 /* Newest first. b and i are the band's background and ink, taken from the site itself. */
 const SITES = [
+  { slug: 'is-the-king-taken', title: 'Is the king taken?', date: '2026-12-22', b: '#12403a', i: '#f7b9c4', w: 1600, h: 1000,
+    text: 'A board game that Linnaeus wrote down in Lapland in 1732, with one squiggle that the English translation turned round. Read it yourself, play the game both ways against the computer, and see what one word does to a thousand games.',
+    alt: 'A tall yellow king between two forked red men on a pale board with long shadows, beside a rule in which one word is a yellow squiggle' },
   { slug: 'two-hundred-guineas', title: 'Two hundred guineas', date: '2026-12-22', b: '#dcae45', i: '#1b2036', w: 1600, h: 1000,
     text: 'Open five old locks by feel, in 3D, the way Alfred Hobbs did in London in 1851. He won 200 guineas for picking a lock that had hung in a shop window for decades. One part always takes the strain first, and it won’t wobble.',
     alt: 'A heavy steel padlock hanging over a dark blue oval board that offers 200 guineas to anyone who can open it, on a plate of brushed brass' },

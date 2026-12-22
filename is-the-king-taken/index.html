@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is the king taken?</title>
+<meta name="description" content="In 1732 Carl Linnaeus wrote down the rules of a board game he saw in Lapland. One word was a squiggle, and the English translation turned it round. Read it yourself, play the game both ways and see what the word does.">
+<meta property="og:title" content="Is the king taken?">
+<meta property="og:description" content="A board game from Lapland, a squiggle in a notebook, and a translation that turned the rule round. Read the word yourself, then play it both ways.">
+<meta property="og:image" content="https://hanscanonico.github.io/websites/gallery/shots/is-the-king-taken.webp">
+<meta name="theme-color" content="#12403a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-70 -138 140 150'%3E%3Crect x='-70' y='-138' width='140' height='150' rx='22' fill='%2312403a'/%3E%3Cpath fill='%23ffc24a' d='M-25 0L25 0 10 -20 9 -34 20 -34 20 -45 8 -45 8 -63 22 -63 22 -77 11 -77 11 -87 17 -87 17 -96 12 -96 0 -126 -11 -96 -16 -96 -16 -87 -10 -87 -10 -77 -21 -77 -21 -63 -7 -63 -7 -45 -19 -45 -19 -34 -9 -34 -10 -20Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <svg class="leaves" aria-hidden="true"></svg>
+  <div class="intro">
+    <h1>Is the king taken?</h1>
+    <p>This is tablut, a board game that the botanist Carl Linnaeus saw in Lapland in July 1732. The king is standing between two enemies. For any other man that would be the end. For the king it depends on one word of the rules.</p>
+  </div>
+  <div class="scene" id="scene" role="img" aria-label="Part of a board: a tall yellow king between two forked red men, two squares from the edge"></div>
+  <div class="ask">
+    <p class="rule">A man caught between two enemies is killed and thrown out, <span class="keep"><span class="word"><svg class="mark" role="img" aria-label="a squiggle: a letter like an m, with an arch over it"></svg><span class="gloss" aria-hidden="true"></span></span> the King.</span></p>
+    <p>That squiggle is what Linnaeus wrote in his notebook. How do you read it?</p>
+    <div class="answers" role="group" aria-label="How do you read the squiggle?">
+      <button type="button" data-read="also" aria-pressed="false">also the King</button>
+      <button type="button" data-read="except" aria-pressed="false">except the King</button>
+    </div>
+    <p class="verdict" aria-live="polite"></p>
+  </div>
+</header>
+
+<main>
+<section class="game" id="play" aria-labelledby="play-h">
+  <div class="head">
+    <h2 id="play-h">Play it both ways</h2>
+    <p class="unseen" id="spoken" aria-live="polite"></p>
+    <p class="now" id="now" aria-live="polite"></p>
+  </div>
+  <div class="table">
+    <div class="board" id="board"></div>
+    <p class="hour"><span id="hour"></span></p>
+  </div>
+  <div class="side">
+    <div class="tools">
+      <button type="button" id="again" class="main">New game</button>
+      <button type="button" id="back">Take back</button>
+      <button type="button" id="hint">Show me a move</button>
+    </div>
+    <fieldset id="reading"><legend>The rule says</legend>
+      <label><input type="radio" name="reading" value="also" checked><span>also the King</span></label>
+      <label><input type="radio" name="reading" value="except"><span>except the King</span></label>
+    </fieldset>
+    <fieldset id="you"><legend>You play</legend>
+      <label><input type="radio" name="you" value="1" checked><span>the King’s side</span></label>
+      <label><input type="radio" name="you" value="0"><span>the Muscovites</span></label>
+    </fieldset>
+    <fieldset id="ahead"><legend>The computer looks ahead</legend>
+      <label><input type="radio" name="ahead" value="1"><span>1 move</span></label>
+      <label><input type="radio" name="ahead" value="2" checked><span>2</span></label>
+      <label><input type="radio" name="ahead" value="3"><span>3</span></label>
+      <label><input type="radio" name="ahead" value="4"><span>4</span></label>
+    </fieldset>
+  </div>
+  <ul class="how">
+    <li><svg data-man="S" aria-hidden="true"></svg><p>Every man moves in a straight line, as far as the way is clear. The Muscovites start.</p></li>
+    <li><svg data-man="M" aria-hidden="true"></svg><p>Close an enemy in between two of your men, in a line, and he’s off the board. The empty castle in the middle counts as one of the two.</p></li>
+    <li><svg data-man="K" aria-hidden="true"></svg><p>The king wins if he gets to any edge. The Muscovites win if they take him. That needs four men while he’s in the castle, and three when he’s beside it. <span id="open">In the open, two are enough.</span></p></li>
+  </ul>
+</section>
+
+<section class="test" aria-labelledby="test-h">
+  <div class="words">
+    <h2 id="test-h">What one word does</h2>
+    <p>A program played the game against itself, a thousand times with each reading. It was told the rules and what to look at on the board. What each thing is worth it worked out from its own games, separately for the two readings.</p>
+    <p>With “also” the game can go either way. When both sides look equally far ahead, the king gets out in 20 to 87 games of every 100, depending on how far they look. With “except” it’s never less than 88. Even a king’s side that sees one move ahead, against Muscovites who see four, gets him out in half its games.</p>
+  </div>
+  <div class="dials">
+    <fieldset id="ds"><legend>The King’s side looks ahead</legend>
+      <label><input type="radio" name="ds" value="1"><span>1 move</span></label><label><input type="radio" name="ds" value="2"><span>2</span></label><label><input type="radio" name="ds" value="3" checked><span>3</span></label><label><input type="radio" name="ds" value="4"><span>4</span></label>
+    </fieldset>
+    <fieldset id="dm"><legend>The Muscovites look ahead</legend>
+      <label><input type="radio" name="dm" value="1"><span>1 move</span></label><label><input type="radio" name="dm" value="2"><span>2</span></label><label><input type="radio" name="dm" value="3" checked><span>3</span></label><label><input type="radio" name="dm" value="4"><span>4</span></label>
+    </fieldset>
+  </div>
+  <div class="fields">
+    <figure><figcaption>also the King</figcaption><canvas data-reading="also" role="img"></canvas><p class="count" data-reading="also"></p></figure>
+    <figure><figcaption>except the King</figcaption><canvas data-reading="except" role="img"></canvas><p class="count" data-reading="except"></p></figure>
+  </div>
+  <div class="live">
+    <button type="button" id="live" class="main">Play 100 new games here</button>
+    <p id="live-says" aria-live="polite">Each tower is a game in which the king got out, each fork one in which he was taken. A dot is a game that never ended.</p>
+  </div>
+  <div class="gaps">
+    <div>
+      <p>Linnaeus left things out. He doesn’t say who starts, or whether anyone may cross the empty castle. So the program tried other rules too. It learned each version afresh, then played it 500 times with both sides looking three moves ahead and 500 times with four.</p>
+      <p>With “except”, only one change holds the king back: taking away his sword, as some historians did. When both sides look four moves ahead, that makes an almost even game. It was a good repair, but the fault was in the translation.</p>
+      <p>With “also”, it depends on how far both sides can see. Let the king go back into his castle and he gets out 90 times in 100 at three moves, and about half the time at four. Stronger players might shift all of these numbers again.</p>
+    </div>
+    <table><thead><tr><th scope="col" rowspan="2">Games in 100 where the king got out</th><th scope="colgroup" colspan="2">also</th><th scope="colgroup" colspan="2">except</th></tr><tr><th scope="col">3 ahead</th><th scope="col">4 ahead</th><th scope="col">3 ahead</th><th scope="col">4 ahead</th></tr></thead><tbody id="gaps"></tbody></table>
+  </div>
+  <details><summary>All 32,000 games in one table</summary>
+    <div class="wide"><table><thead><tr><th scope="col" colspan="2">Moves ahead</th><th scope="col" colspan="2">also the King</th><th scope="col" colspan="2">except the King</th></tr><tr><th scope="col">King’s side</th><th scope="col">Muscovites</th><th scope="col">out</th><th scope="col">taken</th><th scope="col">out</th><th scope="col">taken</th></tr></thead><tbody id="all"></tbody></table></div>
+    <p>A thousand games in each line for each reading. Where the two numbers don’t add up to a thousand, the other games went on for 400 moves without an end.</p>
+  </details>
+</section>
+
+<section class="lost" aria-labelledby="lost-h">
+  <h2 id="lost-h">How the word got lost</h2>
+  <ol>
+    <li><h3>1732</h3><div>
+      <p>Linnaeus is 25 and on his way back from Norway over the mountains, writing in Swedish and Latin and shortening whatever he can. Nobody else is meant to read it. He draws the board and the three kinds of men, and writes fourteen rules. The ninth goes:</p>
+      <blockquote lang="la">Si quis hostem 1 inter 2 sibi hostes collocare possit, est occisus et ejici debet, <svg class="mark" role="img" aria-label="the squiggle"></svg> Rex.</blockquote>
+      <p>If someone can put one enemy between two of his own men, that man is killed and must be thrown out, also the King. The squiggle stands for <i lang="la">etiam</i>, also: just the last letter, with an arch over it to say that the rest is missing.</p></div></li>
+    <li><h3>1811</h3><div>
+      <p>The notebook is in London and comes out in English. The translator, a merchant called Charles Troilius, doesn’t know much Latin and leaves blanks. The editor, James Edward Smith, fills them in. In his preface he remembers “studying for hours to decypher some obscure mark”. Rule nine becomes:</p>
+      <blockquote>If any one man gets between two squares occupied by his enemies, he is killed and taken off, except the king, who is not liable to this misfortune.</blockquote>
+      <p>The last two rules are missing altogether. And on the same page of the notebook, where the Sámi treat their skins with alder bark, the book says elm.</p></div></li>
+    <li><h3>1913</h3><div>
+      <p>H. J. R. Murray finds the game in the old travel book and sees what it is: a cousin of hnefatafl, the board game of the Icelandic sagas, whose rules were lost. In his <cite>History of Chess</cite> he prints them from the English, and later books take them from him. The king can now be taken only by four men at once.</p>
+      <p>It didn’t work well. Players found the king nearly unstoppable, and some historians took away his sword to give the others a chance.</p></div></li>
+    <li><h3>2010</h3><div>
+      <p>John C. Ashton, looking for evidence of that unarmed king, goes back to the Latin and finds the word. Within a few years Nicolas Cartier and Olli Salmi have translated the rules again, and both read it as he does. People play the game online now with that rule, and in the test tournaments there the Muscovites have won 121 games for every 100 that the king’s side won.</p></div></li>
+  </ol>
+</section>
+
+<section class="make" aria-labelledby="make-h">
+  <div class="words">
+    <h2 id="make-h">Make a board</h2>
+    <p>Print it and you get the board, with its men to cut out, on one sheet and the rules on another. Or use whatever is lying about: sixteen of one thing, eight of another, and a king.</p>
+    <button type="button" id="print" class="main">Print the board</button>
+    <div class="paper" aria-hidden="true"></div>
+  </div>
+  <div class="laws">
+    <h3>The rules in Linnaeus’s order</h3>
+    <ol>
+      <li>Every man moves in a straight line, never aslant.</li>
+      <li>Nobody may jump over anybody.</li>
+      <li>If the king has a clear road to the edge he may leave by it, unless a Muscovite steps into it at once.</li>
+      <li>If the king gets out, the battle is over.</li>
+      <li>If he has two roads, nobody can shut him in.</li>
+      <li>When the king sees an open road he must call <i>raichi</i>, and if there are two, <i>tuichu</i>.</li>
+      <li>You may go as far as you like if nothing is in the way.</li>
+      <li>Swedes and Muscovites take turns.</li>
+      <li>If you can put one enemy between two of your own men, he is killed and thrown out, also the King.</li>
+      <li>If the king is in his castle with enemies on three sides, he can leave by the fourth. If one of his own men stands there, that man can be killed between the king and an enemy. With enemies on all four sides, the king is taken.</li>
+      <li>If the king is just outside the castle, three enemies are enough.</li>
+      <li>When the king is taken or shut in, the war is over. The winner keeps the Swedes and the loser the Muscovites, and a new game begins.</li>
+      <li>The Muscovites have no king. There are sixteen of them, in four groups.</li>
+      <li>The castle can trap a man just as a third man would. If a soldier stands beside it with an enemy on his other side, he is killed.</li>
+    </ol>
+    <p>Before the rules he notes that anyone may stand on any empty square, the patterned ones too, and that nobody can enter the castle. Here that goes for the king as well, once he has left it. Linnaeus doesn’t say who starts, or what happens when the same position keeps coming back. Here the Muscovites start, and nobody may bring a position back a third time.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <svg class="leaves" aria-hidden="true"></svg>
+  <p>Tablut is a Sámi game. The pieces and the patterns are drawn after Linnaeus’s own sketch, in colours of my choosing, and the squiggle is redrawn from his handwriting. He names the two sides the Swedes and the Muscovites. The shadows follow the sun of that day, 21 July 1732 by his calendar, at 67° north, where it sets for a few hours and never gets dark. Close to sunset they would really be far longer. Every move takes ten minutes, and the names of the hours are ones that he wrote down soon after the rules.</p>
+  <p>Sources: the 1811 book, <a href="https://www.gutenberg.org/ebooks/34779"><cite>Lachesis Lapponica</cite></a>, with the <a href="https://www.gutenberg.org/ebooks/36059">rules in volume 2</a>; John C. Ashton, <a href="https://jemne.org/issues/13/ashton.php">Linnaeus’s Game of Tablut</a> (2010); Aage Nielsen’s <a href="https://aagenielsen.dk/tablut_translations.php">four translations side by side</a>, with the Latin of the 2003 edition and pictures of the page, and his <a href="https://aagenielsen.dk/tablut_summary.php">tournament results</a>; Olli Salmi’s <a href="http://www.tsalo.fi/Tablut.html">translation and notes</a>. The 1889 edition reads the squiggle as <i lang="la">item</i>, likewise, which comes to the same thing. The <a href="experiment/tablut.c">program that played the games</a> is here too.</p>
+  <p><a href="../index.html">All the websites</a></p>
+</footer>
+
+<div class="sheets" aria-hidden="true"></div>
+
+<script src="art.js"></script>
+<script src="tablut.js"></script>
+<script src="learned.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

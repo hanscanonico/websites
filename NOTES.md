@@ -8,7 +8,7 @@ The brief: keep making websites, on any topic, with whatever it takes, until tol
 2. Check the facts that carry the site before writing copy. Read the source itself; popular versions are often wrong.
 3. Work on a branch in its own worktree. Build in `<slug>/`: static, self-contained, works from `file://` (classic scripts, no fetch, no modules), own fonts.
 4. Look at pictures at 1280, 720 and 390 wide, fix what is weak, and look again.
-5. Check any number the page claims by running it (simulation, reference library).
+5. Check any number the page claims by running it (simulation, reference library). Run the site's test in Safari's engine too (see README).
 6. Test, picture, gallery entry (see README), then a pull request, merged once the check is green.
 7. Log it here.
 
@@ -22,6 +22,7 @@ The brief: keep making websites, on any topic, with whatever it takes, until tol
 | trebles-going | English lithograph: chalk blue belfry, distemper yellow room, ink beam, crayon grain, red last section; white paper pinned on the wall | Besley (Clarendon) | rhythm game on the audio clock, synthesised bells, pendulum maths for the swing, braid puzzle, nested blocks |
 | cut-a-nib | French exercise book seen very close: Séyès ruling, violet ink, red margin and pen holder, mint blotter with the controls, violet back cover | Andika, and headings in the visitor’s own font | sliders shape a nib; strokes become outlines, then a real TrueType file written byte by byte; the pen writes on canvas |
 | two-hundred-guineas | brushed brass plates held by screws, blue-black ink engraved with a light edge, one dark section; a sticky lock beside its story | Rozha One + Work Sans | WebGL 2 from nothing (extruded and turned metal, soft shadow on the page); five locks opened by feel: the stiff part has the strain; real keys that show how each lock is meant to work |
+| is-the-king-taken | Scandinavian textile: moss green, twinflower pink, lichen, lingon red, cloudberry; flat two-tone men with shadows that turn with the sun; hero split between a question and a board running off the edge | Grenze Gotisch + Grenze | board game with its own learned program (C for the experiment, the same integers in JavaScript, in a worker); time of day passes with every move; 32,000 games as rows of tiny men; board and men to print |
 
 Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 
@@ -56,7 +57,15 @@ Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 - Without a graphics card one WebGL frame can take a second. Draw a rougher picture while things move and a fine one at rest, and give the tests a quick mode.
 - Put the line that says what just happened, and the buttons, under the thing being touched. In the text column nobody sees them.
 - A simulation can pass while the page is no fun: 400 of 400 locks opened by feel, but by keyboard one slide took over thirty presses. Play it through with real input.
+- Anything dragged needs `user-select: none`. Without it, on Windows and Linux, the second drag picks up the invisible selection the first one made. On a Mac, hold the button for half a second before moving to see it.
+- When a test fails, make it say what the page shows. A failure that happens only on GitHub is then half solved. The same browser GitHub uses can be downloaded and run locally (`CHROMIUM=…`).
+- GitHub checks each site in its own job, all at once. Don't add `--with-deps`: its system packages hung for four minutes.
+- An experiment that the page reports: write it in C, port it to the page, and compare exact values on hundreds of random positions before believing either.
+- Gaps filled by guessing (who starts, may he go back) belong in the experiment too: change each one and see whether the answer survives.
 - Canvas shadows and long rods need to fade before the edge of the canvas, or the page shows where the canvas is.
+- Before a page says "never", try to break it: another rule, another strength. "The gap never closes" held in the first runs and was wrong in the next.
+- A table of five columns does not fit a phone. Put each row's name on its own line above its numbers.
+- Safari's engine gives `getPropertyValue` strings back in double quotes, Chrome as they were written.
 
 ## Backlog (strongest first)
 
@@ -73,4 +82,4 @@ Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 - L'horloge de Bourges (French): the 1424 astronomical clock, running.
 - Inglenook: a daily shunting puzzle.
 - Night band: a shortwave radio full of generated stations.
-- Two tablut boards: the game Linnaeus noted in Lapland in 1732, and the unbalanced version that a mistranslation is said to have made of it. Play both against the computer (check the story first).
+

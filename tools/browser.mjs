@@ -20,7 +20,8 @@ function shell() { // any build already in Playwright's cache will do
   for (const d of list(cache).filter(d => d.startsWith('chromium_headless_shell-')).sort().reverse())
     for (const sub of list(path.join(cache, d))) { const p = path.join(cache, d, sub, 'chrome-headless-shell'); if (existsSync(p)) return p; }
 }
-export const launch = (gl = false) => library().chromium.launch({
+// BROWSER=webkit opens the pages in Safari's engine instead: `playwright-core install webkit` fetches it, PLAYWRIGHT_BROWSERS_PATH says where it is
+export const launch = (gl = false) => process.env.BROWSER === 'webkit' ? library().webkit.launch() : library().chromium.launch({
   executablePath: process.env.CHROMIUM || shell(),
   args: gl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [],
 });
