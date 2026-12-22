@@ -27,21 +27,21 @@ for (const slug of ['', ...folders].filter(s => !only.length || only.includes(s 
   const file = path.join(root, 'tools/tests', slug + '.mjs'), test = slug && existsSync(file) ? await import(pathToFileURL(file).href) : null;
   const browser = await launch(test?.gl); // a test that needs WebGL says so with `export const gl = true`
   const look = async (w, h) => {
-    const { ctx, page, problems } = await open(browser, url, { w, h });
+    const { ctx, page, problems } = await open(browser, url, { w, h, before: test?.before });
     await overflow(page, problems);
     if (!(await page.title())) problems.push('no title');
     await ctx.close();
     return problems.map(p => `${name} at ${w}: ${p}`);
   };
-  const play = async (test, w) => {
-    const { ctx, page, problems } = await open(browser, url + '#peek', { w, h: 844 });
-    try { await test(page, { w }); } catch (e) { problems.push('test: ' + e.message.split('\n')[0]); }
+  const play = async w => {
+    const { ctx, page, problems } = await open(browser, url + '#peek', { w, h: 844, before: test.before });
+    try { await test.default(page, { w }); } catch (e) { problems.push('test: ' + e.message.split('\n')[0]); }
     await ctx.close();
     return problems.map(p => `${name} test at ${w}: ${p}`);
   };
   // one page at a time: these pages animate, and several at once would swamp a small machine
   for (const [w, h] of [[1280, 800], [720, 900], [390, 844]]) fails.push(...await look(w, h));
-  if (test) for (const w of [1280, 390]) fails.push(...await play(test.default, w));
+  if (test) for (const w of [1280, 390]) fails.push(...await play(w));
   await browser.close();
   console.log(`${fails.length === before ? 'ok  ' : 'FAIL'}  ${name}  ${((Date.now() - began) / 1000).toFixed(0)} s`);
 }

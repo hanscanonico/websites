@@ -7,7 +7,7 @@
   const about = {
     $current_url: origin + pathname, $host: hostname, $pathname: pathname, $referrer: document.referrer || '$direct', $referring_domain: from,
     $device_type: matchMedia('(pointer: coarse)').matches ? (Math.min(screen.width, screen.height) < 600 ? 'Mobile' : 'Tablet') : 'Desktop', $browser_language: navigator.language, $viewport_width: innerWidth, $viewport_height: innerHeight,
-    $raw_user_agent: navigator.userAgent, $timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, $cookieless_mode: true, $process_person_profile: false, $device_id: null, $lib: 'count.js',
+    $raw_user_agent: navigator.userAgent, $cookieless_mode: true, $process_person_profile: false, $device_id: null, $lib: 'count.js',
   };
   window.count = (event, more = {}) => {
     if (quiet) return;

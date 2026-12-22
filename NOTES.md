@@ -24,6 +24,7 @@ The brief: keep making websites, on any topic, with whatever it takes, until tol
 | two-hundred-guineas | brushed brass plates held by screws, blue-black ink engraved with a light edge, one dark section; a sticky lock beside its story | Rozha One + Work Sans | WebGL 2 from nothing (extruded and turned metal, soft shadow on the page); five locks opened by feel: the stiff part has the strain; real keys that show how each lock is meant to work |
 | is-the-king-taken | Scandinavian textile: moss green, twinflower pink, lichen, lingon red, cloudberry; flat two-tone men with shadows that turn with the sun; hero split between a question and a board running off the edge | Grenze Gotisch + Grenze | board game with its own learned program (C for the experiment, the same integers in JavaScript, in a worker); time of day passes with every move; 32,000 games as rows of tiny men; board and men to print |
 | wet-into-wet | white watercolour paper with a real grain; every colour on the page is paint, everything you press is drawn in blue-black ink outline; indigo wash as the last section | Sansita Swashed + Laila | WebGL 2 water simulation you paint on (mix, lean, dry, lift, mask); six pictures that paint themselves; a chart of eight paints over each other |
+| solid-ground | the official colours of the geological ages on a pale grey ground, pins and lines in black and white, one yellow for everything you press; the page is a stack of rock layers whose edges are real seismograms; the title’s letters stand on eleven stations | Geologica (its sharpness axis follows the shaking) | live: a recorder on the server listens to 877 seismometers; WebGL 2 globe with pins; replay of ten great earthquakes and of any moment since the recording began; when the waves passed under your town; record section |
 
 Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 
@@ -74,9 +75,31 @@ Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 - A button that asks for a permission needs an answer for no, and for a device that never replies.
 - A tap and a drag end the same way: test a tap by itself.
 
+- The owner finds single-idea pages nice and wants more ambition: fewer sites, bigger ones, with live data, a server, and something that grows. A key for a data service is fine if it can be had without an account of the owner’s.
+- Anything that fills a gap in measurements can invent an event. A straight line over eight missing seconds looked like a tremor on all stations at once, each time the recorder restarted. Keep what is needed to join on, and leave real holes empty.
+- After a change to a service that never stops, look at its output around the restart, not only at whether it runs.
+- Real-time servers: go on from packet numbers, not from a time. They look for the moment from the newest packet backwards and stop at the first late one.
+- Instruments lie. Compare each with its neighbours over a long time, and leave out what is far too loud or never moves. Don’t show “the quietest one”: it is usually broken.
+- A measurement 600 km from a town says nothing certain about the town. Say whose it is.
+- A page that lives on a server’s data gets its tests from a stand-in with known values (`before` in the test file), so that the check on GitHub needs no server and the numbers can be checked to the micrometre.
+- Tie every fade and slide to the clock, not to the frame, or a slow computer shows another page.
+- Play by the data’s clock, not by the visitor’s. A computer whose clock was a minute fast showed an empty globe. The `Date` header of any small file says what time it really is, and the newest data is the last moment there is to show; after that the picture holds still and says why.
+- A stand-in for a server must refuse what the real one would refuse. Mine handed out files from the future, so the page never had to wait in a test. And after writing a test for a mistake, put the mistake back once: two of three went unnoticed at first.
+- Everything a program counts belongs in what it hands over to its next start. One forgotten number, and a restart could cost a ten-minute file.
+- Words that a screen reader reads out (`aria-live`) must hold only what changes rarely. A figure that changes several times a second goes next to them, outside.
+- Full-page pictures of a tall page with WebGL fail: photograph it screen by screen.
+
 ## Backlog (strongest first)
 
-- Live sites on free public APIs (the owner’s idea, 2026-12-22): only ones that need no key, answer browsers from any address and say in their terms that this is fine. Test them with recorded answers, and give the page something to say when the service is down.
+- Live sites on free public APIs (the owner’s idea, 2026-12-22): only ones that say in their terms that this is fine. Test them with recorded answers, and give the page something to say when the service is down. The server can listen, keep and add up, so a page may show what nobody else keeps. Tried and working without a key: Wikidata, radio-browser, NOAA tides, NOAA space weather, the Cleveland and Met museums, NASA GIBS, Open-Meteo’s archive (not for commercial use), Open Food Facts, Nager.Date, Datamuse, Hub’Eau.
+  - Relay: a chain of lives, each born before the last one died, back to the oldest dates known (Wikidata).
+  - Seven in the morning: always a radio station where it is 7 a.m., all the way round the Earth.
+  - Actual size: works of art at their true size on your screen, next to each other.
+  - Between the tides: when the beach is there, and what lives at each height.
+  - The rivers of France, live (French, Hub’Eau): every gauge, and the flood waves walking down to the sea.
+  - That day: the weather of any day since 1940, anywhere, told as a story.
+  - Flip the Earth: the same satellite picture with south at the top, day after day.
+  - A year of public holidays: somewhere it is nearly always a holiday; find the shortest route that never works.
 - The wolf fifth: why a piano cannot be in tune; move the wolf around the circle of fifths.
 - Loom: weave structure designer with real drawdown, WIF export.
 - Cross-dating: slide a beam along a tree-ring chronology until it locks; HH-39 (1929).
@@ -89,4 +112,5 @@ Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 - L'horloge de Bourges (French): the 1424 astronomical clock, running.
 - Inglenook: a daily shunting puzzle.
 - Night band: a shortwave radio full of generated stations.
+- Also: Chladni figures, a rose window, the bee’s dance, siteswap juggling, a type case, drystone walls, the mother sauces, broad-nib lettering, a dinghy trainer.
 

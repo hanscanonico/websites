@@ -14,7 +14,11 @@ export class Slow {
   constructor(scale) { this.k = 1e9 / scale; this.raw = new Float64Array(0); this.start = 0; this.rate = 0; this.next = 0; }
   /** calls out(second, value) for each full second that can be worked out now */
   add({ start, rate, samples }, out) {
-    const end = this.start + this.raw.length / this.rate * 1000;
+    const end = this.start + this.raw.length / this.rate * 1000, torn = start - end;
+    if (this.rate === rate && this.raw.length && torn > 600 / rate && torn <= 1000) { // up to a second is missing: too short for a straight line to do harm
+      const k = Math.round(torn / 1000 * rate), a = this.raw.at(-1), more = new Float64Array(k + samples.length); for (let i = 0; i < k; i++) more[i] = a + (samples[0] - a) * (i + 1) / (k + 1);
+      more.set(samples, k); samples = more; start = end;
+    }
     if (this.rate !== rate || !this.raw.length || Math.abs(start - end) > 600 / rate) {
       if (this.rate === rate && this.raw.length && start < end && start + samples.length / rate * 1000 <= end + 1) return; // seen before
       if (this.rate === rate && this.raw.length && start < end) { const skip = Math.round((end - start) / 1000 * rate); samples = samples.subarray(skip); start = end; } // overlaps
@@ -41,6 +45,21 @@ const height = (long, short) => {
   return g.map((v, i) => v - a / b * t(i) * w(i));
 };
 export const SLOW = height(90, 13.5), SEA = height(13.5, 4.2);
+
+/** The height in the middle of a stretch of 2 * REACH + 1 one-second speeds. Up to two missing ones are filled in with a straight line. Any longer and there is no answer:
+ *  the sea rocks the ground every few seconds, and a line drawn across that would look like a wave that never was. */
+export function heightIn(win, kernel) {
+  let sum = 0, last = -1;
+  for (let k = 0; k < win.length; k++) {
+    const v = win[k]; if (v !== v) continue;
+    if (last < 0 ? k > 3 : k - last > 3) return NaN;
+    if (last >= 0) for (let j = last + 1; j < k; j++) win[j] = win[last] + (v - win[last]) * (j - last) / (k - last);
+    last = k;
+  }
+  if (last < win.length - 4) return NaN; // at the very ends the kernel is next to nothing
+  for (let k = 0; k < win.length; k++) if (win[k] === win[k]) sum -= kernel[k] * win[k];
+  return sum;
+}
 
 /** the height of the ground at a second, in nanometres above or below where it usually is, from a function that gives the one-second speeds */
 export function heightAt(speed, second, kernel = SLOW) {

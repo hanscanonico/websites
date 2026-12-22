@@ -32,13 +32,15 @@ export function address(target) {
   return pathToFileURL(existsSync(path.join(p, 'index.html')) ? path.join(p, 'index.html') : p).href;
 }
 // opens a page and keeps a list of everything that goes wrong on it
-export async function open(browser, url, { w, h, dpr = 1, dark = false, reduced = false, wait = 700 }) {
+export async function open(browser, url, { w, h, dpr = 1, dark = false, reduced = false, wait = 700, before }) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, colorScheme: dark ? 'dark' : 'light', reducedMotion: reduced ? 'reduce' : 'no-preference', hasTouch: w < 500, isMobile: w < 500 });
+  ctx.setDefaultNavigationTimeout(90000); // software drawing on a busy computer takes its time
   const page = await ctx.newPage(), problems = [];
   const ours = t => /GPU stall due to ReadPixels/.test(t); // the headless browser copying a WebGL canvas into its picture; the page did nothing
   page.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !ours(m.text())) problems.push(`${m.type()}: ${m.text()}`); });
   page.on('pageerror', e => problems.push('exception: ' + (e.stack || e.message)));
   page.on('requestfailed', r => problems.push('request failed: ' + r.url()));
+  await before?.(page); // a page that lives on a server's data gets a stand-in for it
   await page.goto(url, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready.then(() => {}));
   await page.waitForTimeout(wait);

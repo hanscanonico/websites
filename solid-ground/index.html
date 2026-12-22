@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solid ground: the Earth moving, live</title>
+<meta name="description" content="Hundreds of seismometers on one globe, each rising and sinking with the ground under it, three minutes after it happens. Play back great earthquakes and see when their waves passed under your town.">
+<meta property="og:title" content="Solid ground">
+<meta property="og:description" content="Hundreds of seismometers on one globe, each rising and sinking with the ground under it, live. Play back great earthquakes and see when their waves passed under you.">
+<meta property="og:image" content="https://hanscanonico.github.io/websites/gallery/shots/solid-ground.webp">
+<meta name="theme-color" content="#e6ecef">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='20' r='11' fill='%23ffe619' stroke='%2314203a' stroke-width='2'/%3E%3Cpath d='M16 20V6' stroke='%2314203a' stroke-width='2'/%3E%3Ccircle cx='16' cy='6' r='4' fill='%23fff' stroke='%2314203a' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="canonical" href="https://sites.vantage-ledger.com/solid-ground/">
+<script defer src="../gallery/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#under">Skip the globe</a>
+<main>
+<section class="stage" id="stage" aria-label="The globe">
+  <div class="sky" id="sky">
+    <canvas id="globe" tabindex="0" role="application" aria-label="A globe with a pin for each seismometer. The arrow keys turn it, plus and minus zoom, Enter picks the pin in the middle."></canvas>
+    <div class="marks" id="marks" aria-hidden="true">
+      <svg class="mark star" id="star" viewBox="-14 -14 28 28"><path d="M0-11 3-3.8 10.600-3.400 4.700 1.500 6.600 9 0 4.800-6.600 9-4.700 1.500-10.600-3.400-3-3.800Z"/></svg>
+      <svg class="mark you" id="youmark" viewBox="-14 -14 28 28"><circle r="8"/><circle class="dot" r="2.600"/></svg>
+      <span class="ringname" data-ring="first">first waves</span><span class="ringname" data-ring="second">second waves</span><span class="ringname" data-ring="front">slow waves</span>
+    </div>
+    <p class="tip" id="tip" hidden></p>
+  </div>
+  <div class="panel">
+    <h1 id="title" aria-label="Solid ground"></h1>
+    <div class="say" id="nowSay">
+      <p class="lead">Each pin is a seismometer. It rises and sinks with the ground it stands on, <span id="lag">about three minutes ago</span>.</p>
+      <p class="state" id="state">Calling the seismometers.</p>
+      <p class="acts"><button class="go" id="watch" type="button">Watch the last big earthquake</button></p>
+      <p class="which" id="which"></p>
+    </div>
+    <div class="say" id="takeSay" hidden>
+      <p class="quake"><strong id="qmag"></strong><span id="qplace"></span></p>
+      <p class="clock" id="clock"></p>
+      <p class="caption" id="caption"><span id="phase" aria-live="polite"></span><span id="moves"></span></p>
+      <div class="deck">
+        <button class="go play" id="play" type="button" aria-label="Pause"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-pause" d="M4.500 3h4v14h-4zM11.500 3h4v14h-4z"/><path class="i-play" d="M5 2.500 17 10 5 17.500z"/></svg></button>
+        <fieldset class="speeds"><legend>Speed</legend><label><input type="radio" name="speed" value="1"><span>1×</span></label><label><input type="radio" name="speed" value="10"><span>10×</span></label><label><input type="radio" name="speed" value="60" checked><span>60×</span></label><label><input type="radio" name="speed" value="300"><span>300×</span></label></fieldset>
+        <button class="plain" id="back" type="button">Back to now</button>
+      </div>
+    </div>
+    <div class="key" aria-label="How to read the height of a pin"><svg id="key" role="img" aria-label="Five pins, each a step higher than the last: 0.1 micrometres, 1 micrometre, 10 micrometres, 0.1 millimetres and 1 millimetre"></svg><p>Each step up is ten times more movement. On a globe this size the real thing would be far too small to see.</p></div>
+  </div>
+  <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
+  <div class="strip">
+    <p class="strip-name"><span id="stripName">How restless the whole planet has been</span></p>
+    <canvas id="paper" tabindex="0" role="slider" aria-label="Moment" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></canvas>
+  </div>
+</section>
+
+<section class="layer q" id="under" data-edge="0">
+  <div class="inner">
+    <div class="head"><p class="age"><b>Q</b>Quaternary, the last 2.6 million years</p><h2>When it passed under you</h2></div>
+    <div class="ask">
+      <label for="which-quake">Earthquake</label><select id="which-quake"></select>
+      <label for="town">Your town</label>
+      <div class="field"><input id="town" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="towns" aria-autocomplete="list" placeholder="Bourges, Osaka, Quito"><ul id="towns" role="listbox" hidden></ul></div>
+      <button class="plain" id="here" type="button">Use where I am</button>
+      <p class="small">Your place stays in this page. It is sent to nobody.</p>
+    </div>
+    <div class="answer" id="answer" aria-live="polite"></div>
+    <canvas id="mine" role="img" aria-label="The recording from the station nearest to you"></canvas>
+  </div>
+</section>
+
+<section class="layer n" id="sheet" data-edge="1">
+  <div class="inner">
+    <div class="head"><p class="age"><b>N</b>Neogene, 2.6 to 23 million years ago</p><h2>One earthquake, from near to far</h2>
+      <p id="sheetSay">Every line is one station’s record. The nearest are at the top, the far side of the Earth is at the bottom, and time runs to the right.</p></div>
+    <div class="plot"><canvas id="section" role="img" aria-label="Recordings of all stations, sorted by distance"></canvas><p class="tip" id="sheetTip" hidden></p></div>
+    <p class="small" id="sheetFoot"></p>
+  </div>
+</section>
+
+<section class="layer e" id="library" data-edge="2">
+  <div class="inner">
+    <div class="head"><p class="age"><b>E</b>Paleogene, 23 to 66 million years ago</p><h2>Earthquakes you can play back</h2>
+      <p id="librarySay"></p></div>
+    <ol class="shelf" id="shelf"></ol>
+    <div id="fresh"></div>
+  </div>
+</section>
+
+<section class="layer k" id="waves" data-edge="3">
+  <div class="inner">
+    <div class="head"><p class="age"><b>K</b>Cretaceous, 66 to 143 million years ago</p><h2>Reading the pins</h2>
+      <p>A pin stands higher when the ground under it is lifted and lower when it sinks. The darker its head, the further it has been swinging in the last few seconds. When time runs fast a pin would only flicker, so it is drawn as a streak between its highest and lowest point.</p></div>
+    <div class="reads" id="reads"></div>
+    <figure id="sea" hidden>
+      <h3>Between earthquakes you hear the sea</h3>
+      <p>Ocean waves that run into each other press on the sea floor, and the whole planet trembles, once every four to thirteen seconds. The pins leave this trembling out. Here it is by itself: the larger and darker the dot, the more the ground is humming.</p>
+      <canvas id="seaMap" role="img" aria-label="A map of the world with a dot for each station, larger where the sea shakes the ground more"></canvas>
+      <figcaption class="small" id="seaSay"></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="layer j" id="how" data-edge="4">
+  <div class="inner">
+    <div class="head"><p class="age"><b>J</b>Jurassic, 143 to 201 million years ago</p><h2>How this works</h2></div>
+    <div class="prose">
+      <h3>From the rock to this page</h3>
+      <p>Universities and earthquake services all over the world run these seismometers and send out what they measure, all the time and to everybody. A small computer listens to 877 of them day and night, works out how far each place has risen or sunk and writes it down every four seconds. That takes it about three minutes. Most of that is waiting: to tell a slow movement of the ground from the drift of an instrument, it has to know what comes next.</p>
+      <h3>What the pins leave out</h3>
+      <p>They show movements that take between 14 and 80 seconds. The quick shaking that breaks houses is not among them, and it fades within a few hundred kilometres. Close to a strong earthquake many instruments are pushed beyond their range, so the pins there can be wrong or missing. An instrument that is much louder than all its neighbours is left out until it calms down.</p>
+      <h3>How large it really is</h3>
+      <p>If the globe were a football, the waves of a great earthquake would lift most of it by less than the width of an atom. So the pins grow by one step whenever the movement gets ten times larger. The strip under the globe and all the other drawings use an ordinary scale.</p>
+      <h3>What is measured and what is calculated</h3>
+      <p>The pins and all the black lines are measurements. The white rings and the arrival times are calculated with ak135, a standard model of the Earth’s inside. For the first waves it is usually right within a few seconds. The slow waves spread out on their way, and the page takes them to run between 2.9 and 4.1 kilometres a second.</p>
+      <h3>The colours</h3>
+      <p>The globe wears the colours of a geological map, in which every age of rock has its own. On the sea floor they run from the young ridges, where it is made, to the old edges. The layers of this page are painted with the same colours and lie in the same order, the older the deeper. The lines where they meet are seismograms too: Japan 2011, Sumatra 2004, the Indian Ocean 2012, Chile 2010 and Türkiye 2023.</p>
+      <h3>For warnings, look elsewhere</h3>
+      <p>This page is late by design and warns of nothing. For earthquakes and tsunamis, follow the official services of your country.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="layer t" data-edge="5">
+  <div class="inner">
+    <div class="head"><p class="age"><b>T</b>Triassic, 201 to 252 million years ago</p><h2>Where it comes from</h2></div>
+    <div class="prose">
+      <h3>The ground</h3>
+      <p>The live signals come from <a href="https://www.earthscope.org/data/">EarthScope</a>, <a href="https://geofon.gfz.de/">GEOFON</a> in Potsdam, <a href="https://seismology.resif.fr/">Epos-France</a>, <a href="https://www.orfeus-eu.org/">ORFEUS</a>, <a href="https://www.geonet.org.nz/">GeoNet</a> in New Zealand and <a href="http://auspass.edu.au/">AusPass</a> in Australia. The recordings of earlier earthquakes were made from EarthScope’s archive, with the same filter.</p>
+      <details><summary>The networks behind the pins</summary><ul class="nets" id="nets"></ul><p class="small">Some of the earlier recordings also use temporary networks, set up for a few months or years.</p></details>
+      <h3>The earthquakes</h3>
+      <p>Places, times, magnitudes and most of the figures are from the <a href="https://earthquake.usgs.gov/">US Geological Survey</a>. The dead and missing of 2011 are Japan’s <a href="https://www.nippon.com/en/japan-data/h01917/">official count</a>, those of 2004 the <a href="https://www.ungeneva.org/en/news-media/news/2024/12/101707/indian-ocean-tsunami-anniversary-call-safeguard-future-generations">United Nations’</a>. On the rarer facts: <a href="https://news.ucsc.edu/2013/09/deep-earthquake/">the deep earthquake of 2013</a>, <a href="https://www.usgs.gov/publications/11-april-2012-east-indian-ocean-earthquake-triggered-large-aftershocks-worldwide">what followed the one of 2012</a>, and <a href="https://pubs.usgs.gov/publication/70236647">the waves of Hunga Tonga</a>.</p>
+      <h3>The map</h3>
+      <p>Rocks on land from <a href="https://macrostrat.org/">Macrostrat</a> (CC BY 4.0), the age of the sea floor from <a href="https://doi.org/10.1029/2020GC009214">Seton and others, 2020</a>, relief and coasts from <a href="https://www.naturalearthdata.com/">Natural Earth</a>, towns from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). The colours of the ages are those of the <a href="https://stratigraphy.org/chart">International Commission on Stratigraphy</a>.</p>
+      <h3>The rest</h3>
+      <p>Travel times by <a href="https://doi.org/10.1111/j.1365-246X.1995.tb03540.x">Kennett, Engdahl and Buland, 1995</a>, worked out with <a href="https://docs.obspy.org/">ObsPy</a>. The typeface is Geologica, whose letters can be sharpened: the title grows sharper the more its stations shake.</p>
+    </div>
+    <p><a href="../index.html">All the websites</a></p>
+  </div>
+</footer>
+<script src="box.js"></script>
+<script src="travel.js"></script>
+<script src="live.js"></script>
+<script src="flat.js"></script>
+<script src="globe.js"></script>
+<script src="library.js"></script>
+<script src="networks.js"></script>
+<script src="land.js"></script>
+<script src="stage.js"></script>
+<script src="below.js"></script>
+</body>
+</html>

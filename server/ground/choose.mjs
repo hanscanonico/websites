@@ -1,6 +1,7 @@
 // Chooses which seismometers to listen to: every public one that is sending now, thinned out so that neighbours are at least so many kilometres apart.
 //   node server/ground/choose.mjs [kilometres] > server/ground/stations.json
 // Order matters: recordings refer to stations by their place in the list, so a new list gets a new number.
+import { named } from './names.mjs';
 import net from 'node:net';
 
 const KM = +(process.argv[2] || 125), LIST = 1, day = new Date().toISOString().slice(0, 10), say = (...a) => console.error(...a);
@@ -44,5 +45,5 @@ for (const s of live.sort((a, b) => cost(a) - cost(b))) { const p = dir(s); if (
 out.sort((a, b) => a.lon - b.lon);
 say(live.length, 'with a known place and sensitivity;', out.length, 'chosen,', Math.round(out.reduce((n, s) => n + s.rate, 0)), 'samples a second');
 const n5 = x => Math.round(x * 1e4) / 1e4;
-console.log(`{"list":${LIST},"made":"${day}","km":${KM},"stations":[\n${out.map(s => JSON.stringify([[s.net, s.sta, s.loc, s.cha].join('.'), n5(s.lat), n5(s.lon), place[s.net + '.' + s.sta] || '', s.host, s.scale * s.up])).join(',\n')}\n]}`);
+console.log(`{"list":${LIST},"made":"${day}","km":${KM},"stations":[\n${out.map(s => JSON.stringify([[s.net, s.sta, s.loc, s.cha].join('.'), n5(s.lat), n5(s.lon), named(place[s.net + '.' + s.sta], s.lat, s.lon), s.host, s.scale * s.up])).join(',\n')}\n]}`);
 process.exit(0);

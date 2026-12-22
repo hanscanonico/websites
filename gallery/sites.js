@@ -1,5 +1,8 @@
 /* Newest first. b and i are the band's background and ink, taken from the site itself. */
 const SITES = [
+  { slug: 'solid-ground', title: 'Solid ground', date: '2026-12-22', b: '#ffe619', i: '#14203a', w: 1600, h: 1000,
+    text: 'The whole Earth as it is moving right now. More than 800 seismometers are pins on a globe, and each rises and sinks with the ground it stands on. After a big earthquake, watch the waves cross the planet and see when they pass under you.',
+    alt: 'A globe in the bright colours of a geological map, stuck with hundreds of pins. White rings spread over it from a star off Japan, and the letters of Solid ground are thrown out of line' },
   { slug: 'wet-into-wet', title: 'Wet into wet', date: '2026-12-22', b: '#fbfbfa', i: '#27304a', w: 1600, h: 1000,
     text: 'A sheet of watercolour paper where the water really flows. Paint on it, lean the board, dab it with a tissue, and see how dark rims, grain and blooms come about by themselves.',
     alt: 'The words Wet into wet painted in watercolour, running from violet through red, yellow and green to blue, above a paint box drawn in ink' },

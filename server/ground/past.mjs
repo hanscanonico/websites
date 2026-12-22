@@ -1,6 +1,7 @@
 // Turns the archived records of an earthquake into a recording the page can play, through the same filters as the live ones.
 //   node server/ground/past.mjs <usgs event id> <slug> [minutes=150] [kilometres between stations=125] [most stations=700]
 // Writes solid-ground/rec/<slug>.js, a script because pages opened from a disk may not fetch files.
+import { named } from './names.mjs';
 import fs from 'node:fs';
 import { records } from './mseed.mjs';
 import { Slow, heightAt, pack, unpack, REACH } from './signal.mjs';
@@ -42,7 +43,7 @@ const mid = a => { const b = [...a].filter(Number.isFinite).sort((x, y) => x - y
 function follow(s) { // one station's heights, or nothing if too much is missing
   const recs = fetched.get(`${s.host} ${[s.net, s.sta, s.loc, s.cha].join('.')}`); if (!recs) return null;
   const one = new Map(), slow = new Slow(s.scale); for (const r of recs.sort((a, b) => a.start - b.start)) if (r.rate === 1) for (let i = 0; i < r.samples.length; i++) one.set(Math.round(r.start / 1000 + i), r.samples[i] * 1e9 / s.scale); else slow.add(r, (t, v) => one.set(t, v));
-  let last = NaN; for (let t = Math.floor(from); t <= to; t++) if (one.has(t)) { if (t - last > 1 && t - last < 13) for (let u = last + 1; u < t; u++) one.set(u, one.get(last) + (one.get(t) - one.get(last)) * (u - last) / (t - last)); last = t; }
+  let last = NaN; for (let t = Math.floor(from); t <= to; t++) if (one.has(t)) { if (t - last > 1 && t - last < 4) for (let u = last + 1; u < t; u++) one.set(u, one.get(last) + (one.get(t) - one.get(last)) * (u - last) / (t - last)); last = t; }
   const h = new Float64Array(steps); let holes = 0; for (let k = 0; k < steps; k++) { h[k] = heightAt(t => one.has(t) ? one.get(t) : NaN, t0 + k * STEP); if (h[k] !== h[k]) holes++; }
   if (holes > steps * .2) return null;
   const d = Math.acos(Math.max(-1, Math.min(1, dot(dir(s), home)))) / rad, first = Math.floor((BEFORE + Math.min(60 + d * 9, 700)) / STEP); // well before the first waves have arrived
@@ -61,5 +62,5 @@ for (let round = 0; round < 3; round++) { // what turns out to be missing or bro
 kept.sort((a, b) => a.d - b.d); const n = kept.length, rows = new Int16Array(n * steps); kept.forEach((s, i) => s.h.forEach((v, k) => { rows[i * steps + k] = pack(v); }));
 const file = box({ t0, dt: STEP, steps, n }, rows), r4 = x => Math.round(x * 1e4) / 1e4;
 fs.mkdirSync(new URL('../../solid-ground/rec/', import.meta.url), { recursive: true });
-fs.writeFileSync(new URL(`../../solid-ground/rec/${slug}.js`, import.meta.url), `(window.REC ??= {})[${JSON.stringify(slug)}] = {\n"quake": ${JSON.stringify([id, Math.round(mag * 10) / 10, place, Math.round(origin * 10) / 10, r4(lat), r4(lon), Math.round(depth * 10) / 10])},\n"stations": [\n${kept.map(s => JSON.stringify([[s.net, s.sta, s.loc, s.cha].join('.'), r4(s.lat), r4(s.lon), s.name])).join(',\n')}\n],\n"file": "${file.toString('base64')}"\n};\n`);
+fs.writeFileSync(new URL(`../../solid-ground/rec/${slug}.js`, import.meta.url), `(window.REC ??= {})[${JSON.stringify(slug)}] = {\n"quake": ${JSON.stringify([id, Math.round(mag * 10) / 10, place, Math.round(origin * 10) / 10, r4(lat), r4(lon), Math.round(depth * 10) / 10])},\n"stations": [\n${kept.map(s => JSON.stringify([[s.net, s.sta, s.loc, s.cha].join('.'), r4(s.lat), r4(s.lon), named(s.name, s.lat, s.lon)])).join(',\n')}\n],\n"file": "${file.toString('base64')}"\n};\n`);
 say(n, 'stations,', steps, 'steps,', Math.round(file.length / 1024), 'KB packed; highest', kept.map(s => s.top).sort((a, b) => b - a).slice(0, 3).map(v => (v / 1e6).toFixed(2) + ' mm').join(', '), '; middle station', (mid(kept.map(s => s.top)) / 1000).toFixed(1), 'um; noise', (mid(kept.map(s => s.noise)) / 1000).toFixed(3), 'um');

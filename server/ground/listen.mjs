@@ -11,8 +11,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { line } from './seedlink.mjs';
-import { Slow, SLOW, SEA, REACH, pack, unpack } from './signal.mjs';
-import { box, unbox } from './box.mjs';
+import { Slow, SLOW, SEA, REACH, heightIn, pack, unpack } from './signal.mjs';
+import { box } from './box.mjs';
+import { freeze, thaw } from './state.mjs';
 
 const OUT = process.env.OUT || 'data/out', OWN = process.env.OWN || 'data/own';
 const { list, stations } = JSON.parse(fs.readFileSync(new URL('./stations.json', import.meta.url)));
@@ -31,30 +32,18 @@ const keep = (i, t, v) => {
   speed[i * HOLD + t % HOLD] = v;
 };
 const win = new Float64Array(2 * REACH + 1);
-/** the height at a second; a gap of up to twelve seconds is bridged with a straight line */
 const height = (i, t, kernel) => {
   if (newest[i] < t + REACH || newest[i] - HOLD >= t - REACH) return NaN;
-  const row = i * HOLD; let sum = 0, last = -1;
-  for (let k = 0; k < win.length; k++) {
-    const v = win[k] = speed[row + (t - REACH + k) % HOLD];
-    if (v === v) { if (last >= 0 && k - last > 1) { if (k - last > 13) return NaN; for (let j = last + 1; j < k; j++) win[j] = win[last] + (v - win[last]) * (j - last) / (k - last); } else if (last < 0 && k > 3) return NaN; last = k; }
-  }
-  if (last < win.length - 4) return NaN;
-  for (let k = 0; k < win.length; k++) if (win[k] === win[k]) sum -= kernel[k] * win[k];
-  return sum;
+  for (let k = 0; k < win.length; k++) win[k] = speed[i * HOLD + (t - REACH + k) % HOLD];
+  return heightIn(win, kernel);
 };
 
 // ---- after a restart: take up the thread
-const tail = path.join(OWN, 'tail.bin'); let step = Math.floor((sec() - LATE) / STEP), since = 0, numbers = new Map(); // numbers: of the last packet from each station
-try {
-  const b = fs.readFileSync(tail), len = b.readUInt32LE(0), h = JSON.parse(b.toString('utf8', 4, 4 + len));
-  if (h.list === list && h.n === n && sec() - h.at < 5400) { newest.set(h.newest); speed.set(new Float32Array(b.buffer.slice(b.byteOffset + 4 + len, b.byteOffset + 4 + len + speed.byteLength))); step = Math.floor((h.step + 1) / 5) * 5 - 1; since = h.at; numbers = new Map(h.numbers); log('went away', Math.round(sec() - h.at), 'seconds ago'); }
-} catch { /* a first start */ }
-const leave = () => {
-  const h = Buffer.from(JSON.stringify({ list, n, at: Math.floor(sec()), step, newest: [...newest], numbers: [...numbers] }));
-  const head = Buffer.alloc(4 + Math.ceil(h.length / 4) * 4, 32); head.writeUInt32LE(head.length - 4, 0); h.copy(head, 4);
-  put('tail.bin', Buffer.concat([head, Buffer.from(speed.buffer)]), OWN);
-};
+let step = Math.floor((sec() - LATE) / STEP), nextPart = Math.ceil((step + 1 + REACH / STEP) / PART), since = 0, numbers = new Map(), old = null; // a first start begins with a whole ten minutes
+try { old = thaw(fs.readFileSync(path.join(OWN, 'tail.bin')), { list, now: sec(), oldest: 5400, speed, newest, slow }); } catch { /* a first start */ }
+if (old) { step = Math.floor((old.step + 1) / 5) * 5 - 1; nextPart = old.part; since = old.at; numbers = old.numbers; log('went away', Math.round(sec() - since), 'seconds ago'); }
+const were = [...newest.keys()].filter(i => since && newest[i] > since - 180); // the stations that were sending then
+const leave = () => put('tail.bin', freeze({ list, at: Math.floor(sec()), step, part: nextPart, speed, newest, slow, numbers }), OWN);
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { leave(); process.exit(0); });
 
 // ---- the lines
@@ -79,6 +68,7 @@ function minute(k) { // k: the last step of a minute
   const top = []; for (let i = 0; i < n; i++) { let m = NaN; for (let j = k - 14; j <= k; j++) { const v = Math.abs(unpack(tall[i * FRAMES + j % FRAMES])); if (v === v && !(m > v)) m = v; } if (m === m && !mute.includes(i)) top.push(m); }
   top.sort((a, b) => a - b); if (top.length > n / 10) add(pulse.minute, (k - 14) * STEP, 60, KEPT, { mid: um(top[top.length >> 1]), top: um(top[Math.floor(top.length * .9)]) });
 }
+const room = () => { const d = fs.statfsSync(OUT), free = d.bavail * d.bsize / 1e9; if (free < 5) log('only', free.toFixed(1), 'GB left on the disk: nothing is kept'); return free >= 5; };
 function part(p) { // written a little later than the frames were, so that late arrivals are in it
   const from = p * PART, t0 = from * STEP, a = new Int16Array(n * PART), sea = new Int16Array(n), level = new Float64Array(n), seas = [];
   for (let i = 0; i < n; i++) {
@@ -90,19 +80,28 @@ function part(p) { // written a little later than the frames were, so that late 
   mute = stations.flatMap((_, i) => { const m = mid(near[i].map(j => usual[j])); return usual[i] < 1 || usual[i] > Math.max(12 * m, 4000) ? [i] : []; });
   const ok = [...level].filter((v, i) => v === v && !mute.includes(i)).sort((x, y) => x - y);
   if (ok.length > n / 10) add(pulse.ten, t0, 600, 1e6, { mid: um(mid(ok)), top: um(ok[Math.floor(ok.length * .9)]), sea: um(mid(seas.filter((_, i) => !mute.includes(i)))) });
-  put(`parts/${stamp(t0)}.bin`, box({ list, t0, dt: STEP, steps: PART, n, mute }, a, sea)); put('pulse.json', JSON.stringify(pulse));
-  if ((t0 + 600) % 3600 === 0) hour(t0 + 600 - 3600);
+  put('pulse.json', JSON.stringify(pulse)); if (!room()) return;
+  put(`parts/${stamp(t0)}.bin`, box({ list, t0, dt: STEP, steps: PART, n, mute }, a, sea)); if ((t0 + 600) % 3600 === 0) hour(t0 + 600 - 3600);
 }
 function hour(t0) { // the one-second speeds, for ourselves
   const a = new Int16Array(n * 3600); for (let i = 0; i < n; i++) for (let k = 0; k < 3600; k++) { const t = t0 + k; a[i * 3600 + k] = pack(t <= newest[i] && t > newest[i] - HOLD ? speed[i * HOLD + t % HOLD] : NaN, 20, 256); }
   put(`speed/${stamp(t0)}.bin`, box({ list, t0, dt: 1, steps: 3600, n, fine: 256 }, a), OWN);
-  const old = new Date((t0 - DAYS * 86400) * 1000).toISOString().slice(0, 10), big = quakes.filter(q => q[1] >= 5.5);
-  for (const d of fs.readdirSync(path.join(OWN, 'speed'))) if (d < old) for (const f of fs.readdirSync(path.join(OWN, 'speed', d))) { const t = Date.parse(`${d}T${f.slice(0, 2)}:00:00Z`) / 1000; if (!big.some(q => q[3] < t + 3600 && q[3] + 10800 > t)) fs.unlinkSync(path.join(OWN, 'speed', d, f)); }
+  const early = new Date((t0 - DAYS * 86400) * 1000).toISOString().slice(0, 10), big = quakes.filter(q => q[1] >= 6.5), all = path.join(OWN, 'speed');
+  for (const d of fs.readdirSync(all)) if (d < early) {
+    for (const f of fs.readdirSync(path.join(all, d))) { const t = Date.parse(`${d}T${f.slice(0, 2)}:00:00Z`) / 1000; if (!big.some(q => q[3] < t + 3600 && q[3] + 10800 > t)) fs.unlinkSync(path.join(all, d, f)); }
+    if (!fs.readdirSync(path.join(all, d)).length) fs.rmdirSync(path.join(all, d));
+  }
 }
 
-let nextPart = Math.floor((step + 1) / PART), blockDone = 0;
+let blockDone = 0;
+/** after a restart the last eighteen minutes are worked out once more, for the pages that open now */
+const refill = () => { for (let k = step - TAIL + 1; k <= step; k++) for (let i = 0; i < n; i++) tall[i * FRAMES + k % FRAMES] = pack(height(i, k * STEP, SLOW)); };
+if (since) refill();
+/** what was missed comes in first: every line open and nearly all stations up to date again, or four minutes at most */
+const back = () => lines.every(l => l.state.open) && were.filter(i => newest[i] > sec() - 75).length >= were.length * .9;
+let ready = 0;
 const tick = () => {
-  if (sec() < began + (since ? 45 : 20)) return; // let what was missed come in first
+  if (!ready) { if (since ? back() || sec() > began + 240 : sec() > began + 20) ready = sec() + 3; return; } if (sec() < ready) return;
   for (let done = 0; (step + 1) * STEP + LATE <= sec() && done < 60; done++) {
     step++; const t = step * STEP; sending = 0; for (let i = 0; i < n; i++) { const v = height(i, t, SLOW); tall[i * FRAMES + step % FRAMES] = pack(v); if (v === v) sending++; }
     if (step % 15 === 14) minute(step);
@@ -114,10 +113,11 @@ const tick = () => {
       state();
     }
   }
-  while ((nextPart + 1) * PART * STEP + PARTLATE <= sec()) { if (nextPart * PART * STEP >= Math.floor(sec()) - HOLD + 900) part(nextPart); nextPart++; state(); }
+  while ((nextPart + 1) * PART * STEP + PARTLATE <= sec()) { if (nextPart * PART * STEP >= Math.floor(sec()) - HOLD + 900) part(nextPart); nextPart++; state(); if (nextPart % 3 === 0) leave(); }
 };
 const first = get('now.json', {}).first || nextPart * PART * STEP;
 const state = () => put('now.json', JSON.stringify({ now: Math.round(sec()), list, block: blockDone, part: (nextPart - 1) * PART * STEP, first, stations: n, sending, mute, quakes: heard, lines: lines.map(l => [l.state.host, l.state.open ? 1 : 0, l.state.wanted]) }));
+for (const f of fs.existsSync(path.join(OUT, 'live')) ? fs.readdirSync(path.join(OUT, 'live')) : []) if (parseInt(f) < (step + 1) / BLOCK - 70) fs.unlinkSync(path.join(OUT, 'live', f)); // left over from before a long silence
 put(`stations-${list}.json`, JSON.stringify({ list, stations: stations.map(s => s.slice(0, 4)) }));
 
 // ---- earthquakes: every strong one, and the last week's moderate ones
