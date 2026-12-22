@@ -417,7 +417,7 @@ for (const p of LAND) {
   landPath.closePath(); haloPath.closePath();
 }
 const WATER = [ // name, lon, lat, size, turn, hidden below this zoom (px per km)
-  ['Mer d’Iroise', -4.98, 48.235, 30, 0, -1, 7], ['Océan Atlantique', -5.16, 48.022, 18, 0, 0, 2], ['Raz de Sein', -4.782, 48.066, 13, -62, 11, 0], ['Chaussée de Sein', -4.935, 48.072, 14, 0, 11, 1],
+  ['Mer d’Iroise', -4.98, 48.235, 30, 0, -1, 7], ['Océan Atlantique', -5.16, 48.022, 18, 0, 0, 2], ['Raz de Sein', -4.782, 48.066, 13, -62, 16, 0], ['Chaussée de Sein', -4.935, 48.072, 14, 0, 16, 1],
   ['Baie de Douarnenez', -4.535, 48.145, 14, 0, 0, 0], ['Goulet de Brest', -4.575, 48.327, 12, -22, 13, 0], ['Passage du Fromveur', -5.047, 48.418, 13, -38, 15, 0], ['Chenal du Four', -4.822, 48.455, 13, -76, 13, 0], ['La Manche', -4.93, 48.635, 19, 0, 0, 3], ['Chenal de la Helle', -4.873, 48.407, 12, -38, 19, 0]];
 const PLACES = [['Ouessant', -5.088, 48.4545, 16, 0], ['Molène', -4.957, 48.3885, 13, 13], ['Île de Sein', -4.845, 48.027, 12, 16], ['Le Conquet', -4.745, 48.3585, 14, 0], ['Brest', -4.487, 48.392, 18, 0], ['Camaret', -4.578, 48.268, 14, 0], ['Pointe du Raz', -4.692, 48.033, 13, 11], ['Audierne', -4.52, 48.028, 13, 0], ['Porspoder', -4.733, 48.507, 13, 11], ['Ploudalmézeau', -4.64, 48.541, 13, 0], ['Plouguerneau', -4.505, 48.602, 13, 0], ['Cap de la Chèvre', -4.527, 48.182, 13, 13], ['Béniguet', -4.853, 48.338, 11, 18], ['Crozon', -4.487, 48.247, 14, 0]];
 const view = { x: 0, y: 0, k: .01 };
