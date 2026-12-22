@@ -23,6 +23,7 @@ The brief: keep making websites, on any topic, with whatever it takes, until tol
 | cut-a-nib | French exercise book seen very close: Séyès ruling, violet ink, red margin and pen holder, mint blotter with the controls, violet back cover | Andika, and headings in the visitor’s own font | sliders shape a nib; strokes become outlines, then a real TrueType file written byte by byte; the pen writes on canvas |
 | two-hundred-guineas | brushed brass plates held by screws, blue-black ink engraved with a light edge, one dark section; a sticky lock beside its story | Rozha One + Work Sans | WebGL 2 from nothing (extruded and turned metal, soft shadow on the page); five locks opened by feel: the stiff part has the strain; real keys that show how each lock is meant to work |
 | is-the-king-taken | Scandinavian textile: moss green, twinflower pink, lichen, lingon red, cloudberry; flat two-tone men with shadows that turn with the sun; hero split between a question and a board running off the edge | Grenze Gotisch + Grenze | board game with its own learned program (C for the experiment, the same integers in JavaScript, in a worker); time of day passes with every move; 32,000 games as rows of tiny men; board and men to print |
+| wet-into-wet | white watercolour paper with a real grain; every colour on the page is paint, everything you press is drawn in blue-black ink outline; indigo wash as the last section | Sansita Swashed + Laila | WebGL 2 water simulation you paint on (mix, lean, dry, lift, mask); six pictures that paint themselves; a chart of eight paints over each other |
 
 Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 
@@ -66,9 +67,16 @@ Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 - Before a page says "never", try to break it: another rule, another strength. "The gap never closes" held in the first runs and was wrong in the next.
 - A table of five columns does not fit a phone. Put each row's name on its own line above its numbers.
 - Safari's engine gives `getPropertyValue` strings back in double quotes, Chrome as they were written.
+- One WebGL canvas can serve many frames: move it to the one being used and leave a plain copy behind. Browsers allow only about sixteen at once.
+- Time a few steps on the real canvas before starting, and give a weak machine a smaller sheet and still pictures. A budget per frame keeps the page alive when the guess is wrong.
+- Half-float textures lose tiny amounts at every step. Do slow things (drying, seeping) every eighth step with a bigger amount.
+- An element taken out of the page keeps its pixels, so what a resize hides can be kept too: shrink and grow the window after using a page, not only before.
+- A button that asks for a permission needs an answer for no, and for a device that never replies.
+- A tap and a drag end the same way: test a tap by itself.
 
 ## Backlog (strongest first)
 
+- Live sites on free public APIs (the owner’s idea, 2026-12-22): only ones that need no key, answer browsers from any address and say in their terms that this is fine. Test them with recorded answers, and give the page something to say when the service is down.
 - The wolf fifth: why a piano cannot be in tune; move the wolf around the circle of fifths.
 - Loom: weave structure designer with real drawdown, WIF export.
 - Cross-dating: slide a beam along a tree-ring chronology until it locks; HH-39 (1929).
@@ -78,7 +86,6 @@ Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 - Errors of the scribes: rebuild a lost original from copies that disagree.
 - Guilloché: a bank-note engraver for a country that does not exist.
 - Slide rule: a working one, with lessons.
-- Kubelka-Munk pigments: mix historical paints, including the lethal ones.
 - L'horloge de Bourges (French): the 1424 astronomical clock, running.
 - Inglenook: a daily shunting puzzle.
 - Night band: a shortwave radio full of generated stations.

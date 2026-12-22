@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wet into wet</title>
+<meta name="description" content="A sheet of watercolour paper where the water really flows. Paint on it, lean the board, dab it with a tissue, dry it, and see how rims, grain and blooms happen by themselves.">
+<meta property="og:title" content="Wet into wet">
+<meta property="og:description" content="A sheet of watercolour paper where the water really flows. Paint on it, lean the board, and watch the colours run into each other.">
+<meta property="og:image" content="https://hanscanonico.github.io/websites/gallery/shots/wet-into-wet.webp">
+<meta name="theme-color" content="#fbfbfa">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='a' cx='.4' cy='.45'%3E%3Cstop offset='.3' stop-color='%239a96ee'/%3E%3Cstop offset='.86' stop-color='%237a74e6'/%3E%3Cstop offset='1' stop-color='%233a34c4'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath fill='url(%23a)' d='M30 5C45 2 60 14 59 31 58 48 47 60 31 59 14 58 4 46 6 30 7 17 16 8 30 5Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className = 'wait'</script>
+</head>
+<body>
+<main>
+
+<section class="hero" aria-labelledby="title">
+  <div class="sheet" id="big">
+    <canvas id="sheet" tabindex="0" aria-label="A sheet of watercolour paper you can paint on. Arrow keys move the brush, the space bar puts it down and lifts it."></canvas>
+    <h1 id="title"><span>Wet</span> <span>into</span> <span>wet</span></h1>
+    <p class="intro"><span>The title is still wet. Put a brush to it, lean the board, or leave it alone and watch it dry.</span> <a href="#practice-h">Six exercises</a> <span class="more-below">are further down.</span></p>
+    <p class="sorry" hidden>This page paints with the graphics card, through something called WebGL 2, and your browser won’t let it. The pictures further down show what it would have looked like.</p>
+    <div class="corner">
+      <button type="button" id="rub" hidden>Rub off the mask</button>
+      <button type="button" id="back" disabled>Take back</button>
+      <button type="button" id="fresh">New sheet</button>
+      <button type="button" id="save">Save<span class="long"> picture</span></button>
+    </div>
+  </div>
+
+  <div class="box" role="group" aria-label="Paint box">
+    <div class="paints">
+      <div class="pans" id="pans"></div>
+      <div class="mix"><svg id="well" viewBox="0 0 120 74" aria-hidden="true"></svg><p id="inside" aria-live="polite"></p><button type="button" id="rinse">Rinse</button></div>
+    </div>
+    <div class="dials">
+      <label>Size <input type="range" id="size" min="2" max="46" value="14"></label>
+      <label>Water <input type="range" id="water" min="0" max="100" value="58"></label>
+    </div>
+    <fieldset id="tools"><legend class="unseen">What you hold</legend>
+      <label><input type="radio" name="tool" value="brush" checked><span>Brush</span></label>
+      <label><input type="radio" name="tool" value="tissue"><span>Tissue</span></label>
+      <label><input type="radio" name="tool" value="mask"><span>Mask<span class="long">ing fluid</span></span></label>
+    </fieldset>
+    <div class="board">
+      <button type="button" id="lean" aria-label="Lean the board. Drag it, or use the arrow keys. Enter lays it flat."><span class="plank"><i></i></span></button>
+      <span id="leaning" aria-live="polite">The board is flat</span>
+    </div>
+    <button type="button" class="dryer" id="dryer">Hair dryer</button>
+    <button type="button" class="phone" id="phone" hidden>Lean with the phone</button>
+  </div>
+</section>
+
+<section class="practice" aria-labelledby="practice-h">
+  <h2 id="practice-h">Six things water does</h2>
+  <p class="lead">One small picture for each of the basic tricks of watercolour. <span>Each one paints itself when you get to it, and then there’s a clean sheet for you.</span></p>
+  <div class="pictures" id="pictures"></div>
+</section>
+
+<section class="over" aria-labelledby="over-h">
+  <div class="words">
+    <h2 id="over-h">Every colour over every other</h2>
+    <p>Eight bands across, left to dry, then eight bands down. Where two of them cross, light goes through both.</p>
+    <p>Some of these paints are as clear as glass and others are a little chalky, so it can matter which one is on top. <button type="button" class="link" data-cross="6,3">Yellow over ultramarine</button> is olive green, and <button type="button" class="link" data-cross="3,6">ultramarine over yellow</button> goes brown. With two clear ones, like <button type="button" class="link" data-cross="2,0">rose over orange</button>, the order hardly shows.</p>
+    <div class="cross" id="cross">
+      <p id="which" aria-live="polite">Choose a crossing to see what it’s made of.</p>
+      <div class="pair" hidden><figure><i id="layered"></i><figcaption>One over the other</figcaption></figure><figure><i id="stirred"></i><figcaption>Mixed in the brush</figcaption></figure></div>
+      <button type="button" id="load" hidden>Put both in the brush</button>
+    </div>
+  </div>
+  <div class="grid"><canvas id="chart" aria-label="A chart of eight painted bands crossing eight others"></canvas><img src="pictures/chart.webp" alt="" width="1000" height="1000" loading="lazy"></div>
+</section>
+</main>
+
+<footer>
+  <h2>What is real here</h2>
+  <div class="columns">
+    <p>The water is worked out point by point. Every point of the sheet knows how deep the water stands, how damp the paper is, and how much of each pigment floats there or lies on the paper. A hundred and twenty times a second, the water runs downhill, takes its paint along, sinks in and dries, fastest at the edges. Nobody draws the dark rims, the grain or the blooms. They come out of that.</p>
+    <p>The colours are nearly real. For each pigment there are three numbers for the light it swallows and three for the light it throws back, from a <a href="https://grail.cs.washington.edu/projects/watercolor/">paper of 1997</a> by Cassidy Curtis, Sean Anderson, Joshua Seims, Kurt Fleischer and David Salesin. The way paint settles, lifts and gathers in the hollows is theirs too. The sums for light passing through layers go back to Paul Kubelka and Franz Munk, in 1931.</p>
+    <p>The rest is simpler than life. Real washes take several minutes to dry, and these take one at most. Real pigments have a whole spectrum. This water has no momentum, so it can run but it can’t splash, and the paper never buckles. The pigment names are the ones in the 1997 paper and don’t stand for any maker’s tube.</p>
+  </div>
+  <p class="more">The <a href="https://www.cs.princeton.edu/courses/archive/fall00/cs597b/papers/curtis97.pdf">whole paper</a> is worth reading. It puts scans of real watercolours next to its own. <a href="../index.html">All the websites</a></p>
+</footer>
+
+<script src="water.js"></script>
+<script src="pictures.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

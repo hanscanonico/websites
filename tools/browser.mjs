@@ -21,9 +21,10 @@ function shell() { // any build already in Playwright's cache will do
     for (const sub of list(path.join(cache, d))) { const p = path.join(cache, d, sub, 'chrome-headless-shell'); if (existsSync(p)) return p; }
 }
 // BROWSER=webkit opens the pages in Safari's engine instead: `playwright-core install webkit` fetches it, PLAYWRIGHT_BROWSERS_PATH says where it is
+// GPU=1 draws WebGL on the graphics card of a Mac, which is what visitors see; without it a page that needs WebGL gets the slow software kind, as on GitHub
 export const launch = (gl = false) => process.env.BROWSER === 'webkit' ? library().webkit.launch() : library().chromium.launch({
   executablePath: process.env.CHROMIUM || shell(),
-  args: gl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [],
+  args: process.env.GPU ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : gl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [],
 });
 export function address(target) {
   if (/^https?:|^file:/.test(target)) return target;

@@ -1,5 +1,8 @@
 /* Newest first. b and i are the band's background and ink, taken from the site itself. */
 const SITES = [
+  { slug: 'wet-into-wet', title: 'Wet into wet', date: '2026-12-22', b: '#fbfbfa', i: '#27304a', w: 1600, h: 1000,
+    text: 'A sheet of watercolour paper where the water really flows. Paint on it, lean the board, dab it with a tissue, and see how dark rims, grain and blooms come about by themselves.',
+    alt: 'The words Wet into wet painted in watercolour, running from violet through red, yellow and green to blue, above a paint box drawn in ink' },
   { slug: 'is-the-king-taken', title: 'Is the king taken?', date: '2026-12-22', b: '#12403a', i: '#f7b9c4', w: 1600, h: 1000,
     text: 'A board game that Linnaeus wrote down in Lapland in 1732, with one squiggle that the English translation turned round. Read it yourself, play the game both ways against the computer, and see what one word does to a thousand games.',
     alt: 'A tall yellow king between two forked red men on a pale board with long shadows, beside a rule in which one word is a yellow squiggle' },
