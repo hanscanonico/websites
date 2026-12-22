@@ -10,7 +10,7 @@ let auj = versRepublicain(aujourdhui(maintenant())), AN = auj ? auj.an : 235, mo
 const slug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/[^a-z]+/g, '-'), CASES = [];
 for (const [m, [nom, sens]] of MOIS.entries()) {
   const s = el('section', `mois grille ${saison(m * 30)}`), t = el('div', 'mois-titre'), h = el('h3', '', nom), jours = JOURS.filter(j => j.m === m); s.id = 'mois-' + slug(nom); h.id = 'titre-' + m; s.setAttribute('aria-labelledby', h.id);
-  t.append(h, el('p', '', sens[0].toUpperCase() + sens.slice(1)), el('p', 'du', `Du ${dateGregorienne(versGregorien(AN, m * 30), false)} au ${dateGregorienne(versGregorien(AN, m > 11 ? (sextile(AN) ? 365 : 364) : m * 30 + 29), false)}`)); s.append(t);
+  t.append(h, el('p', '', sens[0].toUpperCase() + sens.slice(1)), el('p', 'du', m > 11 ? `Du ${dateGregorienne(versGregorien(AN, 360), false).split(/\s/)[0]} au ${dateGregorienne(versGregorien(AN, sextile(AN) ? 365 : 364), false)}` : `Du ${dateGregorienne(versGregorien(AN, m * 30), false)} au ${dateGregorienne(versGregorien(AN, m * 30 + 29), false)}`)); s.append(t);
   for (const j of jours) {
     const b = el('button', 'jour' + (j.nom.length > 13 ? ' long' : '')); b.type = 'button'; b.dataset.i = j.i; b.tabIndex = j.j === 1 ? 0 : -1; b.setAttribute('aria-label', `${j.nom}, ${dateRepublicaine(j.i)}`);
     b.append(el('canvas'), el('span', 'nom', j.nom)); CASES[j.i] = b; s.append(b);
@@ -23,13 +23,21 @@ const lire = i => { $('lu').replaceChildren(dateRepublicaine(i), el('small', '',
 
 /* On ne peint que ce qui approche de l'écran, quelques carreaux par image. */
 const file = new Set(); let enTrain = false, cote = 0;
+const taille = () => Math.round((cote - 2) * nettete()), fait = b => b.firstChild.width === taille();
+const proche = l => { const y = scrollY + innerHeight / 2; let v = null, d = 1e9; for (const b of l) { const e = Math.abs(b.y - y); if (e < d) { d = e; v = b; } } return v; }; // le plus près du milieu de l'écran
+function cuireCase(b) { file.delete(b); if (fait(b)) return; const c = b.firstChild, T = taille(); c.width = c.height = T; carreau(c.getContext('2d', { willReadFrequently: true }), T, +b.dataset.i, { nom: 1 }); }
 function peindreFile() {
-  const t = performance.now(), T = Math.round((cote - 2) * nettete());
-  for (const b of file) { file.delete(b); const c = b.firstChild; if (c.width !== T) { c.width = c.height = T; carreau(c.getContext('2d', { willReadFrequently: true }), T, +b.dataset.i, { nom: 1 }); } if (performance.now() - t > 14) break; }
-  if (file.size) requestAnimationFrame(peindreFile); else enTrain = false;
+  const t = performance.now(); while (file.size && performance.now() - t < 14) cuireCase(proche(file));
+  if (file.size) requestAnimationFrame(peindreFile); else { enTrain = false; auRepos(); }
 }
-const demander = b => { file.add(b); if (!enTrain) { enTrain = true; requestAnimationFrame(peindreFile); } };
-const guet = new IntersectionObserver(l => { for (const e of l) { e.target.vu = e.isIntersecting; if (e.isIntersecting) demander(e.target); else file.delete(e.target); } }, { rootMargin: '900px 0px' });
+const demander = b => { if (fait(b)) return; file.add(b); if (!enTrain) { enTrain = true; requestAnimationFrame(peindreFile); } };
+// quand rien ne presse, on avance le reste du mur, pour qu'il soit prêt où qu'on aille
+let repos = false; const oisif = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1500 }) : f => setTimeout(() => f({ timeRemaining: () => 10 }), 70);
+function auRepos() {
+  if (repos) return; repos = true;
+  oisif(d => { repos = false; if (enTrain) return; let b; do { b = proche(CASES.filter(b => !fait(b))); if (b) cuireCase(b); } while (b && d.timeRemaining() > 9); if (b) auRepos(); });
+}
+const guet = new IntersectionObserver(l => { for (const e of l) { e.target.vu = e.isIntersecting; if (e.isIntersecting) demander(e.target); else file.delete(e.target); } }, { rootMargin: '500px 0px' });
 
 /* le motif du mur blanc : vingt-quatre carreaux un peu différents, et leurs joints */
 function murBlanc() {
@@ -39,7 +47,7 @@ function murBlanc() {
   $('mur').style.setProperty('--carreaux', `url(${c.toDataURL()})`);
 }
 // un bloc de texte occupe toujours un nombre entier de rangées de carreaux
-function rangs() { for (const e of document.querySelectorAll('.idee, .cartel, .mode, .sommaire')) { e.style.gridRowEnd = ''; e.style.alignSelf = 'start'; const n = Math.max(e.classList.contains('cartel') ? 2 : 1, Math.ceil((e.scrollHeight - 3) / cote)); e.style.alignSelf = ''; e.style.gridRowEnd = 'span ' + n; } }
+function rangs() { for (const e of document.querySelectorAll('.idee, .cartel, .mode, .sommaire')) { e.style.gridRowEnd = ''; e.style.alignSelf = 'start'; const n = Math.max(e.classList.contains('cartel') ? 2 : 1, Math.ceil((e.scrollHeight - 3) / cote)); e.style.alignSelf = ''; e.style.gridRowEnd = 'span ' + n; } for (const b of CASES) b.y = b.getBoundingClientRect().top + scrollY + cote / 2; }
 function mesurer() {
   const c = CASES[0].offsetWidth; if (!c || Math.abs(c - cote) < 1) return; cote = c; murBlanc(); rangs();
   for (const b of CASES) if (b.vu) demander(b);
@@ -113,7 +121,7 @@ function assiette() { // une assiette à cadran : dix heures en haut, cinq en ba
 }
 function tic() {
   const n = maintenant(), t = heureDecimale(n), d = v => String(v).padStart(2, '0'); $('heures').setAttribute('transform', `rotate(${t.f * 360})`); $('minutes').setAttribute('transform', `rotate(${t.f * 3600})`); $('secondes').setAttribute('transform', `rotate(${t.s * 3.6})`);
-  const txt = `Il est ${t.h} h ${d(t.m)} min ${d(t.s)} s décimales, soit ${n.getHours()} h ${d(n.getMinutes())}.`; if ($('heure').textContent !== txt) $('heure').textContent = txt;
+  const txt = `Il est ${t.h}\u00a0h\u00a0${d(t.m)} en temps décimal, soit ${n.getHours()}\u00a0h\u00a0${d(n.getMinutes())}.`; if ($('heure').textContent !== txt) $('heure').textContent = txt;
 }
 
 /* ---- c'est parti ---- */
@@ -123,4 +131,4 @@ document.fonts.load("20px 'Jacques Francois'", 'é10').catch(() => {}).then(() =
   let attente; addEventListener('resize', () => { clearTimeout(attente); attente = setTimeout(mesurer, 180); });
   document.documentElement.dataset.pret = '1';
 });
-if (TEST) window.PEEK = { get montre() { return montre; }, get ouvert() { return ouvert; }, peints: () => CASES.filter(b => b.firstChild.width > 100).length, file: () => file.size, image, versRepublicain, utc, auj };
+if (TEST) window.PEEK = { get montre() { return montre; }, get ouvert() { return ouvert; }, peints: () => CASES.filter(fait).length, file: () => file.size, image, versRepublicain, utc, auj };

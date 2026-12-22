@@ -254,7 +254,7 @@ de la faux|On fauchait à l’aube, quand l’herbe est encore mouillée.
 de la fraise|Celle des bois. En 1793, la grosse fraise des jardins est une nouveauté.
 de la bétoine|Au Moyen Âge, on la croyait bonne pour presque tout.
 du pois|Le petit pois rendait folle la cour de Louis XIV.
-de l’acacia|C’est un robinier. Le plus vieux de Paris fut planté vers 1601.
+de l’acacia|C’est un robinier. Jean Robin planta le premier à Paris, vers 1601.
 de la caille|On l’entend dans les blés sans presque jamais la voir.
 de l’œillet|Il sent le clou de girofle.
 du sureau|Fleurs en beignets, baies en gelée, tiges creuses en sifflets.
@@ -286,7 +286,7 @@ de l’artichaut|Un gros bouton de chardon, mangé avant qu’il fleurisse.
 de la giroflée|Ses fleurs sentent le clou de girofle, et son nom vient de là.
 de la lavande|On en glissait des sachets dans les armoires, contre les mites.
 du chamois|Ses sabots s’écartent et s’accrochent au rocher.
-du tabac|Jean Nicot en envoya à Catherine de Médicis pour ses migraines.
+du tabac|Jean Nicot en envoya à Catherine de Médicis pour les migraines de son fils.
 de la groseille|À Bar-le-Duc, on l’épépine à la plume d’oie.
 de la gesse|Une cousine grimpante du pois. Le pois de senteur en est une.
 de la cerise|Lucullus l’aurait rapportée à Rome d’une guerre en Asie.
@@ -361,7 +361,7 @@ de la verge-d’or|Elle fleurit quand l’été s’en va.
 du maïs|On disait blé de Turquie. Il vient du Mexique.
 du marron|Une grosse châtaigne d’un seul morceau, bonne à glacer.
 du panier|L’année est finie, on rapporte la récolte.`],
-['Jours complémentaires', 'cinq jours de fête, six les années sextiles', `de la Vertu|Fabre proposait un jour des Actions. Robespierre fit voter la Vertu.
+['Jours complémentaires', 'cinq ou six jours de fête', `de la Vertu|Fabre proposait un jour des Actions. Robespierre fit voter la Vertu.
 du Génie|La fête des sciences, des arts et des inventions.
 du Travail|La fête de l’industrie et des métiers.
 de l’Opinion|Ce jour-là, chacun pouvait chansonner les élus et les fonctionnaires.

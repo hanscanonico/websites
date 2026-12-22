@@ -237,8 +237,8 @@ const toile = (n, w, h = w) => { const c = toile[n] || (toile[n] = document.crea
 function email(ctx, x, y, T, r) {
   const g = ctx.createLinearGradient(x, y, x + T * (.6 + r() * .8), y + T), e = Math.max(1.5, T * .017), voile = (X, Y, L, H, c) => { ctx.fillStyle = c; ctx.fillRect(X, Y, L, H); };
   voile(x, y, T, T, `hsl(${200 + r() * 30} ${10 + r() * 16}% ${97.4 + r() * 1.5}%)`); g.addColorStop(0, 'rgba(255,255,255,.7)'); g.addColorStop(1, `rgba(150,170,205,${.015 + r() * .055})`); voile(x, y, T, T, g);
-  for (const [q, a] of [[2.2, .35], [1, .75]]) { voile(x, y, T, e * q, `rgba(255,255,255,${a})`); voile(x, y, e * q, T, `rgba(255,255,255,${a})`); }
-  for (const [q, a] of [[2.6, .05], [1.3, .09]]) { voile(x, y + T - e * q, T, e * q, `rgba(70,95,140,${a})`); voile(x + T - e * q, y, e * q, T, `rgba(70,95,140,${a})`); }
+  const bord = (X, Y, L, H, dx, dy, c, a) => { const d = ctx.createLinearGradient(X + (dx < 0 ? L : 0), Y + (dy < 0 ? H : 0), X + (dx > 0 ? L : 0), Y + (dy > 0 ? H : 0)); d.addColorStop(0, `rgba(${c},${a})`); d.addColorStop(.35, `rgba(${c},${a * .55})`); d.addColorStop(1, `rgba(${c},0)`); voile(X, Y, L, H, d); }, L = e * 3;
+  bord(x, y, T, L, 0, 1, '255,255,255', .95); bord(x, y, L, T, 1, 0, '255,255,255', .95); bord(x, y + T - L, T, L, 0, -1, '70,95,140', .17); bord(x + T - L, y, L, T, -1, 0, '70,95,140', .17);
 }
 // le dessin seul, sur un fond transparent. jour : de 0 (1er vendémiaire) à 365 (jour de la Révolution)
 function tracer(x, T, jour, o = {}) {
