@@ -3,7 +3,8 @@
 # GitHub never talks to this computer, which matters for a public repository. `server/update --now` also starts everything.
 set -eu
 cd "$(dirname "$0")/.."
-export KEYS="${KEYS:-$HOME/.config/websites/.cloudflared}" RUN_AS="$(id -u):$(id -g)"
+export KEYS="${KEYS:-$HOME/.config/websites/.cloudflared}" DATA="${DATA:-$HOME/.local/share/websites/ground}" RUN_AS="$(id -u):$(id -g)"
+mkdir -p "$DATA/out"
 exec 9>"${TMPDIR:-/tmp}/websites-update.lock"
 flock -n 9 || exit 0
 
@@ -15,6 +16,6 @@ else
   echo "now at $(git log -1 --format='%h %s')"
 fi
 
-docker compose -f server/compose.yml up -d --build --remove-orphans --wait --wait-timeout 120
+docker compose -f server/compose.yml up -d --build --remove-orphans --wait --wait-timeout 300
 docker compose -f server/compose.yml exec -T web caddy reload --config /srv/server/Caddyfile 2>&1 | grep -i error || true
 curl -fsS -o /dev/null http://127.0.0.1:8140/up && echo "serving"

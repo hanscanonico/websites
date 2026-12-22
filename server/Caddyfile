@@ -8,6 +8,18 @@
 :8080 {
 	respond /up 200
 
+	# what the recorder in server/ground has written; the copy on GitHub reads it from here too
+	handle_path /ground/* {
+		root * /ground
+		header Access-Control-Allow-Origin *
+		@kept path *.bin
+		header @kept Cache-Control "public, max-age=31536000, immutable"
+		@fresh not path *.bin
+		header @fresh Cache-Control "public, max-age=5"
+		encode @fresh zstd gzip
+		file_server
+	}
+
 	root * /srv
 	encode zstd gzip
 
@@ -29,6 +41,12 @@
 	}
 
 	handle_errors {
+		@ground path /ground/*
+		handle @ground {
+			header Access-Control-Allow-Origin *
+			header Cache-Control no-store
+			respond "not there (yet)" {err.status_code}
+		}
 		header Content-Type "text/html; charset=utf-8"
 		respond `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Nothing here</title><body style="font:18px/1.5 system-ui;margin:12vh 8vw"><h1>There is no page at this address</h1><p><a href="/">All the websites</a>` {err.status_code}
 	}
