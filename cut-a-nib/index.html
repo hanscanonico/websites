@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cut a nib</title>
+<meta name="description" content="Shape a pen nib and it writes a whole alphabet of 299 characters. Name it, download it, and use it as a real font on your computer.">
+<meta property="og:title" content="Cut a nib">
+<meta property="og:description" content="Shape a pen nib and it writes a whole alphabet. Name it, download it, and use it as a real font.">
+<meta property="og:image" content="https://hanscanonico.github.io/websites/gallery/shots/cut-a-nib.webp">
+<meta name="theme-color" content="#fdfdff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23bfe8d2'/%3E%3Cpath d='M16 30 7 12C7 6 11 2 16 2s9 4 9 10z' fill='%2343278f'/%3E%3Cpath d='M16 30V14' stroke='%23bfe8d2' stroke-width='1.6'/%3E%3Ccircle cx='16' cy='12' r='2.6' fill='%23bfe8d2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section class="desk" id="desk" aria-label="The pen">
+  <h1 class="unseen">Cut a nib</h1>
+  <p class="intro">Shape the pen and it writes a whole alphabet. Name it, download it, and use it as a font on your computer.</p>
+  <canvas id="sheet" role="img" aria-label="Cut a nib, written large in the hand you are making"></canvas>
+  <div class="hands" id="hands" role="group" aria-label="Pens to start from"></div>
+  <form class="say" id="say-form">
+    <label for="say">Write something else</label><input id="say" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Cut a nib">
+    <button class="plain" type="submit">Watch the pen write it</button>
+  </form>
+  <div class="blotter">
+    <canvas id="print" aria-hidden="true"></canvas>
+    <figure class="tip"><canvas id="tip" aria-hidden="true"></canvas><figcaption>The tip of the pen, from below. Drag the red dots. Sizes are in thousandths of the type size.</figcaption></figure>
+    <fieldset class="dials" id="nib"><legend>The nib</legend></fieldset>
+    <fieldset class="dials two" id="hand"><legend>The hand</legend></fieldset>
+    <form class="label" id="label">
+      <label for="name">Name of this alphabet</label>
+      <input id="name" type="text" maxlength="32" autocomplete="off" spellcheck="false" value="My hand">
+      <button class="main" type="submit">Download the font</button>
+      <p id="weigh" aria-live="polite"></p>
+      <button class="plain" type="button" id="link">Copy a link to this pen</button>
+    </form>
+  </div>
+  <svg id="pen" viewBox="-20 -60 760 120" aria-hidden="true"></svg>
+</section>
+
+<main>
+<section class="why">
+  <h2>Where thick and thin come from</h2>
+  <p>Each pale shape is the nib touching the paper once. Hundreds of touches run together make the line, so the shape of the tip decides everything.</p>
+  <div class="four" id="four">
+    <figure><canvas role="img" aria-label="The letter o made from round touches: the line has the same width all the way"></canvas><figcaption><b>Round nib.</b> It is as wide one way as the other, so the line never changes.</figcaption></figure>
+    <figure><canvas role="img" aria-label="The letter o made from flat touches held at an angle: thick on the diagonals one way, thin the other"></canvas><figcaption><b>Broad nib.</b> Held at one angle, it is thin when it slides along its own edge and thick when it moves across it. Medieval books were written this way.</figcaption></figure>
+    <figure><canvas role="img" aria-label="The letter o made from touches that swell on the way down: thick sides and hairline top and bottom"></canvas><figcaption><b>Pointed nib.</b> Press, and its two halves spread. You can only press on the way down, so the uprights are thick and the rest is a hair.</figcaption></figure>
+    <figure><canvas role="img" aria-label="The letter o in the hand you are making"></canvas><figcaption><b>Yours.</b> Change the pen above and this one follows.</figcaption></figure>
+  </div>
+  <p>The lettering teacher Gerrit Noordzij had names for the two ways of getting contrast. He called the broad nib’s way translation and the pointed nib’s way expansion.</p>
+  <div class="try"><canvas id="pad" aria-label="Paper to write on with your pen"></canvas><p>Write here with your own pen, by mouse or finger.</p><button class="plain" type="button" id="wipe">Clean sheet</button></div>
+</section>
+
+<section class="proof">
+  <h2>Try it in real sentences</h2>
+  <p>This is the finished font, not a drawing of it. Pick a language or type over the text.</p>
+  <div class="tongues" id="tongues" role="group" aria-label="Language of the sample"></div>
+  <textarea id="big" rows="2" spellcheck="false" aria-label="Sample text, large"></textarea>
+  <div class="small"><p>For nearly a thousand years, Europe wrote with feathers. A quill came from a large bird, often a goose, and the writer cut a nib into the end of it with a knife. It wore out quickly and had to be cut again.</p><p>In the 1820s John Mitchell, Josiah Mason and others set up a factory in Birmingham to make nibs of steel. Steel keeps its point much longer than a feather, and nobody has to sharpen it. A writer could own several, one for each kind of line, and change them on the same holder.</p></div>
+</section>
+</main>
+
+<section class="cover">
+  <h2>Every character, stroke by stroke</h2>
+  <div class="slate"><canvas id="slate" role="img"></canvas><p id="slate-text" aria-live="polite"></p></div>
+  <div class="tables" id="tables"></div>
+</section>
+
+<section class="file">
+  <h2>What you are downloading</h2>
+  <p id="file-text"></p>
+  <canvas id="bytes" role="img" aria-label="Every byte of the font file as a small square, coloured by what it is for"></canvas>
+  <p class="tell" id="tell">Point at a square to see what that byte is for.</p>
+  <ul class="key" id="key"></ul>
+  <div class="put">
+    <div><h3>To install it</h3>
+      <dl><dt>Mac</dt><dd>Open the file and press Install in Font Book.</dd><dt>Windows</dt><dd>Right-click the file and choose Install.</dd><dt>Linux</dt><dd>Move it to <span class="path">.local/share/fonts</span> in your home folder.</dd><dt>Phone</dt><dd>Phones don’t install fonts from a web page. Copy a link to this pen and open it on a computer.</dd></dl></div>
+    <div><h3>Whose is it?</h3><p>Yours. Use it for anything, change it, give it away or sell it. The file is made inside this page and nothing is sent anywhere.</p></div>
+  </div>
+</section>
+
+<footer>
+  <p>The paper is ruled like a French exercise book: squares of 8 mm, each split into four lines 2 mm apart. The ruling is credited to Jean-Alexandre Seyès, a stationer in Pontoise, who is said to have registered it in 1892. On the big sheet at the top, one line space is always the height of your small letters.</p>
+  <p>Sources: Wikipedia on <a href="https://en.wikipedia.org/wiki/Nib_(pen)">nibs</a>, <a href="https://en.wikipedia.org/wiki/Gerrit_Noordzij">Gerrit Noordzij</a> and <a href="https://fr.wikipedia.org/wiki/R%C3%A9glure">ruled paper</a> (in French), and Microsoft’s <a href="https://learn.microsoft.com/en-us/typography/opentype/spec/">OpenType specification</a> for the file. The plain text is set in <a href="https://software.sil.org/andika/">Andika</a>, a typeface by SIL made for people learning to read.</p>
+  <p><a href="../index.html">All the websites</a></p>
+</footer>
+
+<script src="pen.js"></script>
+<script src="letters.js"></script>
+<script src="font.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

@@ -21,3 +21,4 @@ Each folder is one finished site, in plain HTML, CSS and JavaScript. There is no
 - `ghost-ancestors/maps.js`: reduced from the genetic maps of [Bhérer, Campbell and Auton (2017)](https://github.com/cbherer/Bherer_etal_SexualDimorphismRecombination); centromeres from the UCSC Genome Browser.
 - `trebles-going/methods.js`: method notations from the [Central Council of Church Bell Ringers' library](https://methods.cccbr.org.uk/); the 1668 changes from [Tintinnalogia](https://www.gutenberg.org/ebooks/18567), public domain.
 - `topinambour`: the day names are those of the decree of 4 frimaire an II, read on French Wikipedia ([Calendrier républicain](https://fr.wikipedia.org/wiki/Calendrier_r%C3%A9publicain)); the equinoxes were computed with [PyEphem](https://rhodesmill.org/pyephem/).
+- `cut-a-nib`: no outside data; the letters are drawn by the site’s own code. Facts about nibs, Gerrit Noordzij’s two kinds of contrast and the Séyès ruling were read on Wikipedia.

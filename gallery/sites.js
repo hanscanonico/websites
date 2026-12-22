@@ -1,5 +1,8 @@
 /* Newest first. b and i are the band's background and ink, taken from the site itself. */
 const SITES = [
+  { slug: 'cut-a-nib', title: 'Cut a nib', date: '2026-12-22', b: '#bfe8d2', i: '#2a1860', w: 1600, h: 1000,
+    text: 'Shape a pen nib and it writes a whole alphabet, stroke by stroke. Try the letters in twelve languages, see how each one is made, then name your alphabet and download it as a real font.',
+    alt: 'A red pen with a steel nib writing the words Cut a nib in violet ink on French school paper, above a mint blotter covered with sliders' },
   { slug: 'trebles-going', title: 'Treble’s going', date: '2026-12-22', b: '#f0bb3c', i: '#1b2540', w: 1600, h: 1000,
     text: 'Take a rope in a band of six and ring English church bells by the numbers. Follow your line, try to ring all 24 orders of four bells once each, and see why twelve bells would keep you busy for 32 years.',
     alt: 'Six golden bells turning on their wheels above a yellow ringing room, with striped ropes hanging down beside a sheet of numbers' },

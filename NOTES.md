@@ -20,6 +20,7 @@ The brief: keep making websites, on any topic, with whatever it takes, until tol
 | ghost-ancestors | pink ground, cobalt / sea green / vermilion / wine; big sentence with the control inside it, disc fraying into the page | Familjen Grotesk | canvas fan chart, karyotype, dripping descent chart; seeded meiosis simulation |
 | topinambour (French) | white glazed tile wall, cobalt, manganese violet, Nevers blue section; the whole page sits on one tile module | Jacques Francois | 366 drawings by a brush engine on canvas, painted stroke by stroke; birthday typed on tiles; calendar maths from computed equinoxes; faience plate as a decimal clock |
 | trebles-going | English lithograph: chalk blue belfry, distemper yellow room, ink beam, crayon grain, red last section; white paper pinned on the wall | Besley (Clarendon) | rhythm game on the audio clock, synthesised bells, pendulum maths for the swing, braid puzzle, nested blocks |
+| cut-a-nib | French exercise book seen very close: Séyès ruling, violet ink, red margin and pen holder, mint blotter with the controls, violet back cover | Andika, and headings in the visitor’s own font | sliders shape a nib; strokes become outlines, then a real TrueType file written byte by byte; the pen writes on canvas |
 
 Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 
@@ -45,6 +46,11 @@ Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 - iPhones mute web audio when the phone is on silent unless `navigator.audioSession.type` is `'playback'`. Set it when the person presses play.
 - When two good sources disagree on a date or a "first", say what both support or leave it out.
 - After changing how a panel is laid out, look at the widest size again: scripts that read its position may now read zero.
+- Anything with sliders gets a stress test with random and extreme settings. 144 random fonts found a serif running to infinity at 90°, which no preset showed.
+- Check generated files with tools that did not make them (for fonts: fontTools, HarfBuzz, the browser and macOS CoreText).
+- Text on ruled paper: measure where the baseline falls (a zero-height inline-block), move the ruling to it, and keep every block a whole number of lines.
+- The scripts of a site share one global scope: look for a top-level name declared in two files. macOS `sed` has no `\b`; use `perl -pi -e`.
+- Pixel checks in tests go through a scratch canvas made with `willReadFrequently`, or the browser warns and the gate fails.
 
 ## Backlog (strongest first)
 
@@ -62,4 +68,4 @@ Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 - L'horloge de Bourges (French): the 1424 astronomical clock, running.
 - Inglenook: a daily shunting puzzle.
 - Night band: a shortwave radio full of generated stations.
-- One-page type foundry: draw with sliders, download a real font.
+- Two tablut boards: the game Linnaeus noted in Lapland in 1732, and the unbalanced version that a mistranslation is said to have made of it. Play both against the computer (check the story first).
