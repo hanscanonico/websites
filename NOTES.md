@@ -17,6 +17,7 @@ The brief: keep making websites, on any topic, with whatever it takes, until tol
 | Site | Look (do not repeat soon) | Type | Mechanic |
 |---|---|---|---|
 | three-lights | sea chart paper, land buff, magenta, night blue; split screen chart + horizon | Alegreya + Alegreya Sans | canvas horizon you turn, SVG-free canvas chart, web audio sequencer |
+| ghost-ancestors | pink ground, cobalt / sea green / vermilion / wine; big sentence with the control inside it, disc fraying into the page | Familjen Grotesk | canvas fan chart, karyotype, dripping descent chart; seeded meiosis simulation |
 
 Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 
@@ -27,9 +28,13 @@ Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 - Overpass: the main server refuses plain curl user agents; send a descriptive one.
 - WebSearch summaries can be right where the page itself is unreachable: try web.archive.org before giving up on a source.
 
+- Work out a claim with a separate program before the page repeats it, and compare with a published formula.
+- When a mark has to be drawn bigger than the truth to be seen, say so beside it, not in the footer.
+- Tests on a phone-sized screen need targets a finger could hit.
+- The Mac may be busy with other sessions: one page at a time, `nice`, and split long simulations.
+
 ## Backlog (strongest first)
 
-- Ghost ancestors: how many of your ancestors gave you no DNA at all; live meiosis on a fan chart.
 - Change ringing: ring one bell of six by the blue line; peal boards; method maths.
 - Shear line: pick locks through history, up to Hobbs and the Great Lock Controversy of 1851.
 - The wolf fifth: why a piano cannot be in tune; move the wolf around the circle of fifths.

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghost ancestors</title>
+<meta name="description" content="Ten generations back you have 1,024 ancestors, and more than half of them gave you no DNA at all. Step back through a simulated family tree, see who left what, and follow one ancestor's DNA until it runs out.">
+<meta property="og:title" content="Ghost ancestors">
+<meta property="og:description" content="Ten generations back, more than half of your ancestors gave you no DNA at all.">
+<meta property="og:image" content="https://hanscanonico.github.io/websites/gallery/shots/ghost-ancestors.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 16V0A16 16 0 0 0 0 16z' fill='%23008672'/%3E%3Cpath d='M16 16h16A16 16 0 0 0 16 0z' fill='%23e13a01'/%3E%3Cpath d='M16 16v16A16 16 0 0 1 0 16z' fill='%231f41c7'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="tell">
+    <h1>Ghost ancestors</h1>
+    <p class="line"><span>Go back <span class="step"><button id="less" type="button" aria-label="One generation fewer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button><output id="n">10</output><button id="more" type="button" aria-label="One generation more"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12"/></svg></button></span> </span><span id="line"></span></p>
+    <p id="sub"></p>
+    <div class="acts">
+      <button id="roll" type="button">Roll another you</button>
+      <button id="sib" type="button" class="plain">Add a brother or sister</button>
+    </div>
+  </div>
+  <figure class="disc">
+    <canvas id="disc" role="img" aria-label="Family tree drawn as a disc"></canvas>
+    <figcaption>
+      <span class="fm"><i class="m"></i>Father’s mother</span><span class="mf"><i></i>Mother’s father</span>
+      <span class="ff"><i></i>Father’s father</span><span class="mm"><i class="m"></i>Mother’s mother</span>
+    </figcaption>
+  </figure>
+  <section id="who" aria-live="polite" aria-label="The ancestor you picked">
+    <div id="path"></div>
+    <h2 id="whoname"></h2>
+    <p id="whotext"></p>
+    <div class="walk"><button id="up-f" type="button"></button><button id="up-m" type="button"></button><button id="down" type="button"></button></div>
+  </section>
+</header>
+
+<main>
+  <section><div class="hang">
+    <div class="intro">
+      <h2>What they left you</h2>
+      <p id="kartext"></p>
+    </div>
+    <canvas id="kar" role="img" aria-label="Twenty-two pairs of chromosomes, each cut into coloured pieces by the ancestor they came from"></canvas>
+  </div></section>
+
+  <section class="wide">
+    <div class="intro">
+      <h2>How an ancestor goes missing</h2>
+      <p>You might expect an ancestor’s share to halve at every birth and never quite reach zero. But DNA travels in long pieces. Each time, a few of them are cut, and every piece is then either handed on or left behind. Once a line is down to its last piece, the next birth is close to a coin toss.</p>
+    </div>
+    <div class="follow"><h3 id="dripname"></h3><button id="other" type="button" class="plain">Follow someone else</button></div>
+    <div class="drip"><canvas id="drip" aria-hidden="true"></canvas><ol id="rows"></ol></div>
+    <p class="after" id="dripend"></p>
+  </section>
+
+  <section class="pair">
+    <div class="intro">
+      <h2>Why there aren’t enough pieces</h2>
+      <p>Your DNA arrives in 44 pieces, one for each chromosome. With every generation further back it has been cut in about 67 more places, so the number of people who can own a piece goes up by roughly 70 each time. The tree doubles. They part ways at about the seventh generation.</p>
+      <p id="tall"></p>
+    </div>
+    <figure class="graph">
+      <figcaption>People in each generation</figcaption>
+      <div id="graph"></div>
+      <details><summary>Show the numbers</summary><div class="scroll"><table id="table"></table></div></details>
+    </figure>
+  </section>
+
+  <section class="wide">
+    <div class="intro">
+      <h2>Three kinds of DNA with narrower paths</h2>
+      <p>The big disc counts only the 22 ordinary pairs of chromosomes. The rest of your DNA goes by other rules, and counting it too would bring back only five to ten of the 550 or so ghosts ten generations back. Coloured places here are the people who <em>could</em> have given you some, ten generations deep.</p>
+    </div>
+    <div class="three">
+      <div><canvas id="mt" role="img" aria-label="Only the line from mother to mother is coloured"></canvas><h3>Mitochondria</h3><p>Passed on whole by mothers only. Your mother’s mother’s mother, as far back as you like, always left you hers. She can’t be a ghost.</p></div>
+      <div><canvas id="y" role="img" aria-label="Only the line from father to father is coloured"></canvas><h3>Y chromosome</h3><p>Passed on almost whole from father to son. If you have one, it came down the single line of fathers.</p></div>
+      <div><canvas id="x" role="img" aria-label="A branching pattern: no two men in a row"></canvas><h3>X chromosome</h3><p>A man gets his only X from his mother, so an X never goes from father to son. That closes most of the tree: <span id="xcount"></span> of the 1,024 people ten generations back could have given you any. The count grows by the Fibonacci numbers.</p><div class="have" role="radiogroup" aria-label="How many X chromosomes you have">You have <label><input type="radio" name="x" value="2" checked> two X</label> <label><input type="radio" name="x" value="1"> one X</label></div></div>
+    </div>
+  </section>
+
+  <section class="pair even">
+    <div class="intro">
+      <h2>If you are looking for someone</h2>
+      <p>A DNA test that finds nothing from an ancestor on your paper tree proves nothing against the paper. Ten generations back, nothing is the likelier result.</p>
+      <p>Your brothers and sisters hold some of what you are missing, because each of you was dealt a different half of the same two parents. Ten generations back, one person carries DNA from about 470 of 1,024 ancestors, two siblings between them from about 595, and five from about 670. It never gets far past that, however large the family. The other third were already lost when your parents were born.</p>
+    </div>
+    <div class="intro">
+      <h2>About that king in your tree</h2>
+      <p>A thousand years back, the tree has more places than Europe had people, so the same people fill many places at once. By then, geneticists reckon, everyone in Europe has nearly the same set of ancestors: all the people of the time who have any descendants left. If you have European roots, Charlemagne is very probably one of yours.</p>
+      <p>So are millions of his neighbours, and by his day your DNA is in only about 2,800 pieces. You can count on being descended from him, and on having nothing of his.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div>
+    <h2>How the simulation works</h2>
+    <p>Everyone in the tree makes one egg or one sperm that leads to you, and each chromosome in it is a patchwork of that person’s two copies. The cuts follow published maps of real ones, about 41 in an egg and 26 in a sperm, and keep their distance from each other as real ones do. The program was checked against Graham Coop’s formula: ten generations back it finds DNA from 469 ancestors on average, the formula 475.</p>
+    <p>It assumes that no ancestor appears twice. In a real tree cousins marry, places fill up with the same people, and somewhat fewer are lost. Dates assume 28 years to a generation.</p>
+    <p>“No DNA” means that no piece of yours was copied from that person’s. It doesn’t mean you would look different under a sequencer: any two people’s DNA is well over 99% alike, ghosts included.</p>
+  </div>
+  <div>
+    <h2>Sources</h2>
+    <ul>
+      <li>Crossover maps: C. Bhérer, C. L. Campbell and A. Auton, <a href="https://doi.org/10.1038/ncomms14994">Refined genetic maps reveal sexual dimorphism in human meiotic recombination</a>, 2017</li>
+      <li>The question and the formula: G. Coop, <a href="https://gcbias.org/2013/11/11/how-does-your-number-of-genetic-ancestors-grow-back-over-time/">How many genetic ancestors do I have?</a>, 2013, after K. P. Donnelly, <a href="https://doi.org/10.1016/0040-5809(83)90004-7">1983</a></li>
+      <li>Distance between crossovers: K. W. Broman and J. L. Weber, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1378063/">Characterization of human crossover interference</a>, 2000</li>
+      <li>X chromosome: V. Buffalo, S. M. Mount and G. Coop, <a href="https://doi.org/10.1534/genetics.116.190041">A genealogical look at shared ancestry on the X chromosome</a>, 2016</li>
+      <li>Europe’s shared ancestors: P. Ralph and G. Coop, <a href="https://doi.org/10.1371/journal.pbio.1001555">The geography of recent genetic ancestry across Europe</a>, 2013, and their <a href="https://gcbias.org/european-genealogy-faq/">questions and answers</a></li>
+      <li>Typeface: <a href="https://fonts.google.com/specimen/Familjen+Grotesk">Familjen Grotesk</a>, which is Swedish for “the family”</li>
+    </ul>
+    <p><a href="../index.html">More sites from this series</a></p>
+  </div>
+</footer>
+<script src="maps.js"></script>
+<script src="sim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
