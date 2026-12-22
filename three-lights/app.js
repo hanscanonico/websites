@@ -651,7 +651,7 @@ $('#lamp').onclick = e => { S.red = !S.red; e.currentTarget.setAttribute('aria-p
 
 /* --------------------------------------------------------------------- sound */
 let ac = null, seaOut = null;
-const audio = () => { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); return ac; };
+const audio = () => { if (navigator.audioSession) navigator.audioSession.type = 'playback'; /* iPhones: play even when set to silent */ ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); return ac; };
 $('#sound').onclick = e => {
   const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); audio();
   if (!seaOut) {

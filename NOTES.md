@@ -19,6 +19,7 @@ The brief: keep making websites, on any topic, with whatever it takes, until tol
 | three-lights | sea chart paper, land buff, magenta, night blue; split screen chart + horizon | Alegreya + Alegreya Sans | canvas horizon you turn, SVG-free canvas chart, web audio sequencer |
 | ghost-ancestors | pink ground, cobalt / sea green / vermilion / wine; big sentence with the control inside it, disc fraying into the page | Familjen Grotesk | canvas fan chart, karyotype, dripping descent chart; seeded meiosis simulation |
 | topinambour (French) | white glazed tile wall, cobalt, manganese violet, Nevers blue section; the whole page sits on one tile module | Jacques Francois | 366 drawings by a brush engine on canvas, painted stroke by stroke; birthday typed on tiles; calendar maths from computed equinoxes; faience plate as a decimal clock |
+| trebles-going | English lithograph: chalk blue belfry, distemper yellow room, ink beam, crayon grain, red last section; white paper pinned on the wall | Besley (Clarendon) | rhythm game on the audio clock, synthesised bells, pendulum maths for the swing, braid puzzle, nested blocks |
 
 Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 
@@ -39,10 +40,14 @@ Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 - Long tables go from the computing script to the file, never by hand.
 - Wikipedia's API wants one request at a time and few of them: twenty titles per request, and wait when it says so.
 - The Mac may be busy with other sessions: one page at a time, `nice`, and split long simulations.
+- `gh pr merge --squash` signs the public commit with the account's private address, and GitHub refuses the no-reply one in `--author-email`. So squash on the branch, let the check pass, then `git push origin <branch>:main` (a fast-forward): the author stays as committed and the pull request is marked merged. Look at the author on GitHub afterwards.
+- Rhythm games: judge the press against what is being heard (`getOutputTimestamp`), not against what is being scheduled.
+- iPhones mute web audio when the phone is on silent unless `navigator.audioSession.type` is `'playback'`. Set it when the person presses play.
+- When two good sources disagree on a date or a "first", say what both support or leave it out.
+- After changing how a panel is laid out, look at the widest size again: scripts that read its position may now read zero.
 
 ## Backlog (strongest first)
 
-- Change ringing: ring one bell of six by the blue line; peal boards; method maths.
 - Shear line: pick locks through history, up to Hobbs and the Great Lock Controversy of 1851.
 - The wolf fifth: why a piano cannot be in tune; move the wolf around the circle of fifths.
 - Loom: weave structure designer with real drawdown, WIF export.

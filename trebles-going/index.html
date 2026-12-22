@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treble’s going</title>
+<meta name="description" content="Take one rope in a band of six and ring English church bells by the numbers. Then try to ring all 24 orders of four bells, once each.">
+<meta property="og:title" content="Treble’s going">
+<meta property="og:description" content="Take one rope in a band of six and ring English church bells by the numbers.">
+<meta property="og:image" content="https://hanscanonico.github.io/websites/gallery/shots/trebles-going.webp">
+<meta name="theme-color" content="#a6ccd9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f0bb3c'/%3E%3Cpath d='M12 4h8c2 9 3 13 8 18v3H4v-3c5-5 6-9 8-18z' fill='%231d57b8'/%3E%3Ccircle cx='16' cy='27' r='3' fill='%231b2540'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section class="tower" id="tower">
+  <canvas id="scene" role="img" aria-label="Six bells on their wheels above a floor, with six ropes hanging into the ringing room below"></canvas>
+  <h1>Treble’s <br>going</h1>
+  <div class="paper">
+    <form class="ask" id="ask">
+      <p class="intro">English church bells don’t play tunes. They ring numbers, each row in a new order. Take a rope and keep your place.</p>
+      <fieldset class="list"><legend>What to ring</legend><div id="touches"></div><p class="say" id="say"></p></fieldset>
+      <fieldset class="which"><legend>Your bell</legend><div id="bells"></div></fieldset>
+      <p class="go"><button class="main" type="submit">Start ringing</button><button class="plain" type="button" id="listen">Just listen</button></p>
+      <details><summary>Change how it rings</summary>
+        <label><input type="checkbox" id="slow"> Slower</label>
+        <label><input type="checkbox" id="heart"> Hide the numbers to come, as in a tower</label>
+        <label><input type="checkbox" id="real"> Real rope: the bell answers a second after you pull</label>
+      </details>
+    </form>
+
+    <div class="play" id="play" hidden>
+      <p class="call" id="call" aria-live="polite"></p>
+      <p class="hint" id="hint"></p>
+      <canvas id="sheet" role="img" aria-label="The rows of numbers, moving past as they are rung"></canvas>
+      <button class="pull" type="button" id="pull"><span id="pull-word">Strike</span><small>Space bar or tap</small></button>
+      <button class="plain" type="button" id="stop">Stop</button>
+    </div>
+
+    <div class="end" id="end" hidden>
+      <h2 id="end-title" tabindex="-1"></h2>
+      <p id="end-text"></p>
+      <canvas id="marks" role="img"></canvas>
+      <p class="go"><button class="main" type="button" id="again"></button><button class="plain" type="button" id="same">Ring it again</button><button class="plain" type="button" id="choose">Choose another</button></p>
+    </div>
+  </div>
+</section>
+
+<main>
+<section class="turn">
+  <h2>Half a tonne of bronze can’t be hurried</h2>
+  <canvas id="turn" role="img" aria-label="One swing of a bell in equal steps of time: slow at the top, fast at the bottom. It strikes about two thirds of the way through, while rising."></canvas>
+  <div class="three">
+    <p>The bell starts mouth up. A pull tips it off the balance, it turns right over, and it comes to rest mouth up on the other side. The clapper strikes once, on the way up.</p>
+    <p>In between, the bell keeps its own time. Only near the top, where it hardly moves, can the ringer hold it a moment longer or let it go a moment sooner. That is worth about one place in the row.</p>
+    <p>So from one row to the next, a bell can stay where it is or swap with a neighbour. That rules out tunes, and leaves a puzzle.</p>
+  </div>
+</section>
+
+<section class="write" id="write">
+  <div class="words">
+    <h2>Can you ring every order once?</h2>
+    <p>Four bells can ring in 24 orders. Start from 1 2 3 4 and swap neighbours until you have rung them all. Never repeat a row, and finish back at 1 2 3 4.</p>
+  </div>
+  <div class="braid" id="braid"></div>
+  <div class="hand">
+    <div class="bar">
+      <div class="swaps" id="swaps"></div>
+      <p class="count" id="count" aria-live="polite"></p>
+      <button class="plain" type="button" id="undo">Take one back</button>
+    </div>
+    <p class="tools"><button class="plain" type="button" id="hear">Listen</button><button class="plain" type="button" id="clear">Start again</button><button class="plain" type="button" id="answer">Show the 1668 answer</button></p>
+    <p class="aside">Ringers knew an answer by about 1621, and the first book on the subject printed one in 1668. In the early 1960s two mathematicians, Johnson and Trotter, each found the method again. Programmers know it as the Steinhaus–Johnson–Trotter algorithm.</p>
+  </div>
+</section>
+
+<section class="line" id="line">
+  <div class="words">
+    <h2>The line you learn by heart</h2>
+    <p>There is no sheet of numbers in the tower. Each ringer learns the path of their bell as a line, printed in blue, and watches the other ropes to keep to it. The first bell’s path is in red.</p>
+    <p>The ringers’ own library lists more than 25,000 of these patterns, called methods. Here are ten. Pick a bell to follow it.</p>
+  </div>
+  <div class="pick"><label for="method">Method</label><select id="method"></select><button class="plain" type="button" id="hear-line">Listen</button><span id="line-note"></span></div>
+  <div class="leads" id="leads"></div>
+</section>
+
+<section class="all" id="all">
+  <div class="words">
+    <h2 id="all-title"></h2>
+    <p class="long" id="all-time"></p>
+    <p id="all-note"></p>
+    <p class="go"><button class="main" type="button" id="more">Add a bell</button><button class="plain" type="button" id="fewer">Take one away</button></p>
+    <p class="aside">One small block is one row, until they are too small to draw. The yellow part is everything you had before adding the bell. Times are for 28 rows a minute with no rest.</p>
+  </div>
+  <canvas id="blocks" role="img"></canvas>
+</section>
+</main>
+
+<footer>
+  <p>The bells are synthesised from the tones a founder tunes: hum, prime, tierce, quint and nominal. On a real rope the bell speaks about a second after the pull. Here it answers at once, unless you choose the real rope.</p>
+  <p>Notation for the methods comes from the <a href="https://methods.cccbr.org.uk/">Central Council of Church Bell Ringers’ library</a> (25,182 methods on 22 December 2026). The 1668 answer is from <a href="https://www.gutenberg.org/ebooks/18567">Tintinnalogia</a>, by Richard Duckworth, published by Fabian Stedman. History from Wikipedia: <a href="https://en.wikipedia.org/wiki/Change_ringing">change ringing</a>, <a href="https://en.wikipedia.org/wiki/Full_circle_ringing">full circle ringing</a> and the <a href="https://en.wikipedia.org/wiki/Steinhaus%E2%80%93Johnson%E2%80%93Trotter_algorithm">algorithm</a>. The Loughborough ringing is in the <a href="https://cccbr.org.uk/peal-performance/?id=14">Council’s records</a>.</p>
+  <p>To hear real bells, stand outside almost any English church with a ringing tower on practice night. About 7,000 towers have bells hung this way.</p>
+  <p><a href="../index.html">The other sites in this series</a></p>
+</footer>
+
+<script src="methods.js"></script>
+<script src="tower.js"></script>
+<script src="sound.js"></script>
+<script src="ring.js"></script>
+<script src="figures.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

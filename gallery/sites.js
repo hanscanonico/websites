@@ -1,5 +1,8 @@
 /* Newest first. b and i are the band's background and ink, taken from the site itself. */
 const SITES = [
+  { slug: 'trebles-going', title: 'Treble’s going', date: '2026-12-22', b: '#f0bb3c', i: '#1b2540', w: 1600, h: 1000,
+    text: 'Take a rope in a band of six and ring English church bells by the numbers. Follow your line, try to ring all 24 orders of four bells once each, and see why twelve bells would keep you busy for 32 years.',
+    alt: 'Six golden bells turning on their wheels above a yellow ringing room, with striped ropes hanging down beside a sheet of numbers' },
   { slug: 'topinambour', title: 'Le jour du topinambour', date: '2026-12-22', b: '#1c3a8e', i: '#ffffff', w: 1600, h: 1000,
     text: 'In 1793 the French Republic replaced the saints of the calendar with plants, animals, stones and tools, one for each day. Find the one for your birthday on a wall of 366 painted tiles. In French.',
     alt: 'White glazed tiles lettered in cobalt blue, with a Jerusalem artichoke in flower painted across twenty-five of them' },
