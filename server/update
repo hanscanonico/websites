@@ -9,13 +9,16 @@ exec 9>"${TMPDIR:-/tmp}/websites-update.lock"
 flock -n 9 || exit 0
 
 git fetch -q origin main
-if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
-  [ "${1:-}" = "--now" ] || exit 0
-else
+if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
   git merge -q --ff-only origin/main
   echo "now at $(git log -1 --format='%h %s')"
+  exec ./server/update # this file may have changed too, so go on with the new one
 fi
+# what runs is written down only once it is up, so a start that fails is tried again
+[ "${1:-}" = "--now" ] || [ "$(cat .git/running 2>/dev/null)" != "$(git rev-parse HEAD)" ] || exit 0
 
 docker compose -f server/compose.yml up -d --build --remove-orphans --wait --wait-timeout 300
 docker compose -f server/compose.yml exec -T web caddy reload --config /srv/server/Caddyfile 2>&1 | grep -i error || true
-curl -fsS -o /dev/null http://127.0.0.1:8140/up && echo "serving"
+curl -fsS -o /dev/null http://127.0.0.1:8140/up
+git rev-parse HEAD > .git/running
+echo "serving"

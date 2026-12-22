@@ -2,6 +2,7 @@
 // It only writes files; the web server hands them out. In OUT:
 //   now.json                      what is the newest, checked by open pages every few seconds
 //   stations-<list>.json          where the stations stand
+//   tail.bin                      the last eighteen minutes, for a page that opens
 //   live/<block>.bin              twenty seconds each, for the last twenty minutes
 //   parts/<yyyy-mm-dd>/<hhmm>.bin ten minutes each, kept, with the sea's share at the end
 //   pulse.json                    the restlessness of the whole planet, minute by minute
@@ -44,13 +45,13 @@ const height = (i, t, kernel) => {
 };
 
 // ---- after a restart: take up the thread
-const tail = path.join(OWN, 'tail.bin'); let step = Math.floor((sec() - LATE) / STEP), since = 0;
+const tail = path.join(OWN, 'tail.bin'); let step = Math.floor((sec() - LATE) / STEP), since = 0, numbers = new Map(); // numbers: of the last packet from each station
 try {
   const b = fs.readFileSync(tail), len = b.readUInt32LE(0), h = JSON.parse(b.toString('utf8', 4, 4 + len));
-  if (h.list === list && h.n === n && sec() - h.at < 5400) { newest.set(h.newest); speed.set(new Float32Array(b.buffer.slice(b.byteOffset + 4 + len, b.byteOffset + 4 + len + speed.byteLength))); step = h.step; since = h.at; log('went away', Math.round(sec() - h.at), 'seconds ago'); }
+  if (h.list === list && h.n === n && sec() - h.at < 5400) { newest.set(h.newest); speed.set(new Float32Array(b.buffer.slice(b.byteOffset + 4 + len, b.byteOffset + 4 + len + speed.byteLength))); step = Math.floor((h.step + 1) / 5) * 5 - 1; since = h.at; numbers = new Map(h.numbers); log('went away', Math.round(sec() - h.at), 'seconds ago'); }
 } catch { /* a first start */ }
 const leave = () => {
-  const h = Buffer.from(JSON.stringify({ list, n, at: Math.floor(sec()), step, newest: [...newest] }));
+  const h = Buffer.from(JSON.stringify({ list, n, at: Math.floor(sec()), step, newest: [...newest], numbers: [...numbers] }));
   const head = Buffer.alloc(4 + Math.ceil(h.length / 4) * 4, 32); head.writeUInt32LE(head.length - 4, 0); h.copy(head, 4);
   put('tail.bin', Buffer.concat([head, Buffer.from(speed.buffer)]), OWN);
 };
@@ -58,11 +59,11 @@ for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { leave(); process.ex
 
 // ---- the lines
 let odd = 0; const hosts = [...new Set(stations.map(s => s[4]))];
-const lines = hosts.map(host => line({ host, since, log, stations: stations.filter(s => s[4] === host).map(s => { const [net, sta, loc, cha] = s[0].split('.'); return { net, sta, loc, cha }; }),
+const lines = hosts.map(host => line({ host, log, last: numbers, heard: since * 1000, stations: stations.filter(s => s[4] === host).map(s => { const [net, sta, loc, cha] = s[0].split('.'); return { net, sta, loc, cha, id: s[0] }; }),
   onRecord(r) { const i = index.get(r.id); if (i === undefined) { odd++; return; } slow[i].add(r, (t, v) => keep(i, t, v)); } }));
 
 // ---- frames, blocks, parts
-const FRAMES = 2 * PART, tall = new Int16Array(n * FRAMES).fill(-32768), began = sec();
+const TAIL = 270, FRAMES = 2 * PART, tall = new Int16Array(n * FRAMES).fill(-32768), began = sec();
 const rows = (from, steps) => { const a = new Int16Array(n * steps); for (let i = 0; i < n; i++) for (let k = 0; k < steps; k++) a[i * steps + k] = tall[i * FRAMES + (from + k) % FRAMES]; return a; };
 const pulse = get('pulse.json', { minute: { t0: 0, mid: [], top: [] }, ten: { t0: 0, mid: [], top: [], sea: [] } }), KEPT = 2880;
 const add = (o, t, dt, max, values) => { // appends one reading to a row of readings `dt` seconds apart, with holes where nothing was heard
@@ -101,12 +102,13 @@ function hour(t0) { // the one-second speeds, for ourselves
 
 let nextPart = Math.floor((step + 1) / PART), blockDone = 0;
 const tick = () => {
-  if (sec() < began + (since ? 75 : 20)) return; // let what was missed come in first
+  if (sec() < began + (since ? 45 : 20)) return; // let what was missed come in first
   for (let done = 0; (step + 1) * STEP + LATE <= sec() && done < 60; done++) {
     step++; const t = step * STEP; sending = 0; for (let i = 0; i < n; i++) { const v = height(i, t, SLOW); tall[i * FRAMES + step % FRAMES] = pack(v); if (v === v) sending++; }
     if (step % 15 === 14) minute(step);
     if (step % BLOCK === BLOCK - 1) {
       const b = (step - BLOCK + 1) / BLOCK; put(`live/${b}.bin`, box({ list, t0: b * BLOCK * STEP, dt: STEP, steps: BLOCK, n }, rows(step - BLOCK + 1, BLOCK))); blockDone = b;
+      put('tail.bin', box({ list, t0: (step - TAIL + 1) * STEP, dt: STEP, steps: TAIL, n, mute }, rows(step - TAIL + 1, TAIL)));
       const f = path.join(OUT, 'live', b - 70 + '.bin'); if (fs.existsSync(f)) fs.unlinkSync(f);
       if (b % 3 === 2) put('pulse.json', JSON.stringify(pulse));
       state();
