@@ -21,6 +21,7 @@ The brief: keep making websites, on any topic, with whatever it takes, until tol
 | topinambour (French) | white glazed tile wall, cobalt, manganese violet, Nevers blue section; the whole page sits on one tile module | Jacques Francois | 366 drawings by a brush engine on canvas, painted stroke by stroke; birthday typed on tiles; calendar maths from computed equinoxes; faience plate as a decimal clock |
 | trebles-going | English lithograph: chalk blue belfry, distemper yellow room, ink beam, crayon grain, red last section; white paper pinned on the wall | Besley (Clarendon) | rhythm game on the audio clock, synthesised bells, pendulum maths for the swing, braid puzzle, nested blocks |
 | cut-a-nib | French exercise book seen very close: Séyès ruling, violet ink, red margin and pen holder, mint blotter with the controls, violet back cover | Andika, and headings in the visitor’s own font | sliders shape a nib; strokes become outlines, then a real TrueType file written byte by byte; the pen writes on canvas |
+| two-hundred-guineas | brushed brass plates held by screws, blue-black ink engraved with a light edge, one dark section; a sticky lock beside its story | Rozha One + Work Sans | WebGL 2 from nothing (extruded and turned metal, soft shadow on the page); five locks opened by feel: the stiff part has the strain; real keys that show how each lock is meant to work |
 
 Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 
@@ -51,10 +52,14 @@ Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 - Text on ruled paper: measure where the baseline falls (a zero-height inline-block), move the ruling to it, and keep every block a whole number of lines.
 - The scripts of a site share one global scope: look for a top-level name declared in two files. macOS `sed` has no `\b`; use `perl -pi -e`.
 - Pixel checks in tests go through a scratch canvas made with `willReadFrequently`, or the browser warns and the gate fails.
+- Shapes made by code: compare the area of the triangles with the area of the outline. That found 282 badly filled faces, most of which I had not seen.
+- Without a graphics card one WebGL frame can take a second. Draw a rougher picture while things move and a fine one at rest, and give the tests a quick mode.
+- Put the line that says what just happened, and the buttons, under the thing being touched. In the text column nobody sees them.
+- A simulation can pass while the page is no fun: 400 of 400 locks opened by feel, but by keyboard one slide took over thirty presses. Play it through with real input.
+- Canvas shadows and long rods need to fade before the edge of the canvas, or the page shows where the canvas is.
 
 ## Backlog (strongest first)
 
-- Shear line: pick locks through history, up to Hobbs and the Great Lock Controversy of 1851.
 - The wolf fifth: why a piano cannot be in tune; move the wolf around the circle of fifths.
 - Loom: weave structure designer with real drawdown, WIF export.
 - Cross-dating: slide a beam along a tree-ring chronology until it locks; HH-39 (1929).

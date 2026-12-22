@@ -6,11 +6,27 @@ on:
 permissions:
   contents: read
 jobs:
-  sites:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      sites: ${{ steps.sites.outputs.sites }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: sites
+        run: echo "sites=$(node tools/check.mjs --list)" >> "$GITHUB_OUTPUT"
+  site: # every site and the gallery, each in a job of its own, all at the same time
+    needs: list
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        site: ${{ fromJSON(needs.list.outputs.sites) }}
     steps:
       - uses: actions/checkout@v7
       - run: npm install --no-save --no-package-lock playwright-core@1.66.1
-      - run: npx playwright-core install --with-deps --only-shell chromium
-      - run: node tools/check.mjs
+      - run: npx playwright-core install --only-shell chromium # no --with-deps: Chrome is on this machine, so its libraries are too
+        timeout-minutes: 3
+      - run: node tools/check.mjs "$SITE"
+        env:
+          SITE: ${{ matrix.site }}

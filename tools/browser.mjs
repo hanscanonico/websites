@@ -33,7 +33,8 @@ export function address(target) {
 export async function open(browser, url, { w, h, dpr = 1, dark = false, reduced = false, wait = 700 }) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, colorScheme: dark ? 'dark' : 'light', reducedMotion: reduced ? 'reduce' : 'no-preference', hasTouch: w < 500, isMobile: w < 500 });
   const page = await ctx.newPage(), problems = [];
-  page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') problems.push(`${m.type()}: ${m.text()}`); });
+  const ours = t => /GPU stall due to ReadPixels/.test(t); // the headless browser copying a WebGL canvas into its picture; the page did nothing
+  page.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !ours(m.text())) problems.push(`${m.type()}: ${m.text()}`); });
   page.on('pageerror', e => problems.push('exception: ' + (e.stack || e.message)));
   page.on('requestfailed', r => problems.push('request failed: ' + r.url()));
   await page.goto(url, { waitUntil: 'load' });

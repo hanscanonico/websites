@@ -1,5 +1,8 @@
 /* Newest first. b and i are the band's background and ink, taken from the site itself. */
 const SITES = [
+  { slug: 'two-hundred-guineas', title: 'Two hundred guineas', date: '2026-12-22', b: '#dcae45', i: '#1b2036', w: 1600, h: 1000,
+    text: 'Open five old locks by feel, in 3D, the way Alfred Hobbs did in London in 1851. He won 200 guineas for picking a lock that had hung in a shop window for decades. One part always takes the strain first, and it won’t wobble.',
+    alt: 'A heavy steel padlock hanging over a dark blue oval board that offers 200 guineas to anyone who can open it, on a plate of brushed brass' },
   { slug: 'cut-a-nib', title: 'Cut a nib', date: '2026-12-22', b: '#bfe8d2', i: '#2a1860', w: 1600, h: 1000,
     text: 'Shape a pen nib and it writes a whole alphabet, stroke by stroke. Try the letters in twelve languages, see how each one is made, then name your alphabet and download it as a real font.',
     alt: 'A red pen with a steel nib writing the words Cut a nib in violet ink on French school paper, above a mint blotter covered with sliders' },

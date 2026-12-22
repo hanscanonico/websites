@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two hundred guineas</title>
+<meta name="description" content="Open five locks the way Alfred Hobbs did in 1851, when he picked the lock that had hung in a London shop window for decades.">
+<meta name="theme-color" content="#dcae45">
+<meta property="og:title" content="Two hundred guineas">
+<meta property="og:description" content="Five locks, in 3D, to open by feel: the way it was done in the great lock controversy of 1851.">
+<meta property="og:image" content="https://hanscanonico.github.io/websites/gallery/shots/two-hundred-guineas.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23dcae45'/%3E%3Cpath d='M16 5a7 7 0 0 0-3.4 13.1L10.5 27h11l-2.100-8.900A7 7 0 0 0 16 5z' fill='%231b2036'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="plate hero">
+  <div class="intro">
+    <h1>Two hundred guineas</h1>
+    <p>This offer hung in the window of Bramah’s lock shop at 124 Piccadilly, London, with the padlock above it. For decades nobody claimed the money.</p>
+    <p>In the summer of 1851 an American locksmith, Alfred Charles Hobbs, asked if he could try, and he opened it. Two years later a small book, corrected page by page by Hobbs, explained how he did it and how to open most other locks of the day.</p>
+    <p>Here are five locks. Open each one the way the book says.</p>
+    <p class="act"><a class="go" href="#letters">Start with the letter lock</a> <button type="button" class="quiet" id="sound" aria-pressed="true">Sound is on</button></p>
+  </div>
+  <div class="sign">
+    <div class="board" aria-label="The offer on the board">
+      <p class="split"><span>The</span><span>Artist</span></p>
+      <p class="split two"><span>who can</span><span>make an</span></p>
+      <p>Instrument that will pick</p>
+      <p>or Open this Lock, shall</p>
+      <p class="big">Receive 200 Guineas</p>
+      <p>The Moment it is</p>
+      <p>produced.</p>
+    </div>
+    <canvas id="window" role="img" aria-label="A heavy steel padlock with a stepped round boss. Eighteen thin slides stand round its keyhole."></canvas>
+  </div>
+</header>
+
+<main>
+<section class="plate bench" id="letters">
+  <div class="say">
+    <h2>The letter lock</h2>
+    <p>No key, four rings, one word. Each ring has a groove inside, and the rod through the middle has four studs. The rod slides out only when all four grooves line up with them.</p>
+    <p>Don’t try words. Spring a bent wire between the two ends, so that it pushes them apart. Now the studs press on the rings, and because nothing is made perfectly, one ring takes the strain before the others. It won’t wobble when you touch it. Turn that one until it gives, then look for the next.</p>
+    <dl class="odds"><div><dt>By guessing</dt><dd>456,976 words</dd></div><div><dt>By feel</dt><dd>104 letters at most</dd></div></dl>
+    <p class="how">Run along the rings to feel them. Drag one up or down to turn it. On a keyboard, left and right choose a ring, up and down turn it.</p>
+  </div>
+  <div class="stage">
+    <canvas tabindex="0" role="application" aria-roledescription="lock" aria-label="Letter lock with four rings"></canvas>
+    <p class="feel" aria-live="polite"></p>
+    <div class="tools"><button type="button" class="go" data-do="press">Put the wire in</button><button type="button" class="quiet" data-do="key">Use the right word</button><button type="button" class="quiet" data-do="again">Another lock</button></div>
+  </div>
+  <div class="tale">
+    <p>William Brown, a Liverpool merchant, thought nobody could pick the letter lock on his firm’s safe. Hobbs stood at the door explaining how he supposed it worked, turning the dials as he talked, and in a few minutes it opened.</p>
+  </div>
+</section>
+
+<section class="plate bench" id="wards">
+  <div class="say">
+    <h2>The warded lock</h2>
+    <p>Fixed walls, called wards, stand inside the case. Only a key with gaps in the right places can swing past them to the bolt. For centuries that was the whole idea.</p>
+    <p>You have a blank key, rubbed with wax. Turn it. Where it strikes a ward, the wax is dented. File those squares away and turn it again. Leave some of the tip: that is what moves the bolt.</p>
+  </div>
+  <div class="stage">
+    <canvas role="img" aria-label="A lock without its cover: a key on a post, with metal walls in its path"></canvas>
+    <p class="feel" aria-live="polite"></p>
+    <div class="tools"><button type="button" class="go" data-do="turn">Turn the key</button><button type="button" class="quiet" data-do="file">File all the dents</button><button type="button" class="quiet" data-do="again">Start with a new blank</button></div>
+  </div>
+  <div class="key"><div class="stem" aria-hidden="true"></div><div class="blank" role="group" aria-label="The bit of the key. Press a square to file it away."></div></div>
+  <div class="tale">
+    <p>A burglar got into a bank’s strong-room this way, with wax and yellow soap on his blank. And a key filed to pass every ward in several locks opens all of them: that’s a skeleton key.</p>
+    <p>Joseph Bramah put all this in print, to show that no lock with fixed wards was safe and that people should buy his.</p>
+  </div>
+</section>
+
+<section class="plate bench" id="levers">
+  <div class="say">
+    <h2>Chubb’s detector lock</h2>
+    <p>Six levers hold the bolt. Each has a slot, and the steel bar on the bolt can slide in only when all six slots are level with it. Too low won’t do, and too high is worse: the lever pushes up the blue rod, which catches. The next time the owner turns the key, it won’t work, and they know somebody has been there.</p>
+    <p>Hang a weight on the bolt, so that the bar presses on the levers. Feel for the one that won’t bounce and lift it, gently, until it gives. Leave the loose ones alone. They are the ones that set off the detector.</p>
+    <dl class="odds"><div><dt>By guessing</dt><dd>2,592,000 keys, by the maker’s count</dd></div><div><dt>By feel</dt><dd>21 touches at most</dd></div></dl>
+    <p class="how">Run along the levers to feel them. Drag one up to lift it. On a keyboard, left and right choose a lever, up lifts it.</p>
+  </div>
+  <div class="stage">
+    <canvas tabindex="0" role="application" aria-roledescription="lock" aria-label="Detector lock with six levers"></canvas>
+    <p class="feel" aria-live="polite"></p>
+    <div class="tools"><button type="button" class="go" data-do="press">Hang the weight</button><button type="button" class="go" data-do="clear" hidden>Turn back the detector</button><button type="button" class="quiet" data-do="cover" aria-pressed="false">Put the cover on</button><button type="button" class="quiet" data-do="key">Use the key</button><button type="button" class="quiet" data-do="again">Another lock</button></div>
+  </div>
+  <div class="tale">
+    <p>On 22 July 1851 eleven people watched Hobbs open one of these on a strong-room door at 34 Great George Street, Westminster. It took him 25 minutes, and 7 more to lock it again. He never set off the detector.</p>
+    <p>Years before, a locksmith on a prison ship had been offered a free pardon and £100 if he could pick one. He tried for two or three months and gave up.</p>
+  </div>
+</section>
+
+<section class="plate bench" id="slides">
+  <div class="say">
+    <h2>The lock in the window</h2>
+    <p>Eighteen iron slides stand round the keyhole, and each has one deep notch. The barrel turns only when every deep notch is level with the blue plate, so each slide has to be pushed in to its own depth.</p>
+    <p>Press on the barrel and turn the lock in your hands. The slides rattle as they pass the needle. The one that doesn’t is taking the strain: push it in until it catches.</p>
+    <p>Beware of a dull catch. Every slide also has a shallow notch that only feels right. If the barrel turns a little way and sticks, somewhere a slide is resting in one. Find the stiff one and move it on.</p>
+    <dl class="odds"><div><dt>By guessing</dt><dd>479,001,600 ways with twelve slides, said Bramah. This has eighteen.</dd></div><div><dt>By feel</dt><dd>171 touches at most, if no shallow notch fools you</dd></div></dl>
+    <p class="how">Drag sideways to turn the lock, or run along the strip of brass. Drag down to push in the slide by the needle, up to draw it back. On a keyboard, use the four arrows.</p>
+  </div>
+  <div class="stage">
+    <canvas tabindex="0" role="application" aria-roledescription="lock" aria-label="Bramah lock with eighteen slides"></canvas>
+    <div class="strip" aria-hidden="true"></div>
+    <p class="feel" aria-live="polite"></p>
+    <div class="tools"><button type="button" class="go" data-do="press">Press on the barrel</button><button type="button" class="quiet" data-do="cover" aria-pressed="false">Put the case on</button><button type="button" class="quiet" data-do="key">Use the key</button><button type="button" class="quiet" data-do="again">Another lock</button></div>
+  </div>
+  <div class="tale">
+    <p>Hobbs worked alone in an upstairs room at Bramah’s between 24 July and 23 August 1851: 51 hours, on 16 days. He marked the depth of each notch on a strip of brass, so that he could begin again where he had left off. Yours is under the lock.</p>
+    <p>Bramah’s complained that nobody had watched him, and paid the 200 guineas. Then they put a new lock in the window with the same offer and one more line: applications in writing only.</p>
+  </div>
+</section>
+
+<section class="plate bench" id="pins">
+  <div class="say">
+    <h2>The lock on your own door</h2>
+    <p>Five pins, each cut in two at a different height. When every cut is level with the edge of the barrel, the barrel turns. Linus Yale Jr. patented it with its flat, notched key in 1861, and if your key looks like that, your lock probably works like this.</p>
+    <p>The same trick opens it. Hang the weight, feel for the pin that won’t bounce, and lift it until it clicks.</p>
+    <dl class="odds"><div><dt>By guessing</dt><dd>100,000 keys, with ten heights a pin</dd></div><div><dt>By feel</dt><dd>15 touches at most</dd></div></dl>
+    <p class="how">Run along the pins to feel them. Drag one up to lift it. On a keyboard, left and right choose a pin, up lifts it.</p>
+  </div>
+  <div class="stage">
+    <canvas tabindex="0" role="application" aria-roledescription="lock" aria-label="Pin lock with five pins, cut in half"></canvas>
+    <p class="feel" aria-live="polite"></p>
+    <div class="tools"><button type="button" class="go" data-do="press">Hang the weight</button><button type="button" class="quiet" data-do="cover" aria-pressed="false">Put the front on</button><button type="button" class="quiet" data-do="key">Use the key</button><button type="button" class="quiet" data-do="again">Another lock</button></div>
+  </div>
+  <div class="tale">
+    <p>The idea is far older than Yale. In old Egyptian locks, wooden pins dropped into the bolt to hold it, and the key lifted them out.</p>
+    <p>The 1853 book already explains how to pick an early Yale lock. Good modern ones answer as Bramah’s did: some of their pins are shaped to give a false click.</p>
+  </div>
+</section>
+
+<section class="plate told" id="told">
+  <div>
+    <h2>Should he have told anyone?</h2>
+    <p>People asked at the time whether it was right to print this. The book’s answer was that burglars had known it for years, and that honest people were the ones who needed telling. “Rogues are very keen in their profession,” it says, “and know already much more than we can teach them.”</p>
+    <p>Nobody’s lock was spared, his own included. In 1854 one of Chubb’s men picked the lock that Hobbs had patented. By 1855 Linus Yale Jr. was showing how he opened the American lock that Hobbs had come to London to sell.</p>
+    <p>The trick still works, and not only on metal. A computer that checks a password letter by letter, and stops at the first wrong one, takes a moment longer when the first letter is right. That is a ring that won’t wobble.</p>
+  </div>
+</section>
+
+<section class="plate sum" id="opened">
+  <h2>What you have opened</h2>
+  <table><thead><tr><th scope="col">Lock</th><th scope="col">You</th><th scope="col">Hobbs</th></tr></thead><tbody></tbody></table>
+  <p class="act"><button type="button" class="go" id="copy">Copy this list</button> <button type="button" class="quiet" id="forget">Clear my times</button></p>
+</section>
+</main>
+
+<footer class="plate foot">
+  <p>The locks here are working models with their parts spread out so that you can see them. The slides, the notches and the unevenness between parts are drawn much larger than they were, and the levers have their ends cut off to show the slots. The padlock at the top is drawn after the original, which is 4 inches wide and is now in the Science Museum, London.</p>
+  <p>Sources: <a href="https://www.gutenberg.org/ebooks/63128"><i>Rudimentary Treatise on the Construction of Locks</i></a>, 1853, put together by George Dodd and Charles Tomlinson with Hobbs’s material, for the methods, the dates and the counts; Wikipedia on the <a href="https://en.wikipedia.org/wiki/Bramah_lock">Bramah</a>, <a href="https://en.wikipedia.org/wiki/Protector_lock">Protector</a> and <a href="https://en.wikipedia.org/wiki/Pin_tumbler_lock">pin tumbler</a> locks; <a href="https://www.inventionandtech.com/node/86621">The Glory of American Locks</a> for Yale in 1855. Set in Rozha One and Work Sans.</p>
+  <p><a href="../index.html">All the websites</a></p>
+</footer>
+<script src="metal.js"></script>
+<script src="feel.js"></script>
+<script src="scenes.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
