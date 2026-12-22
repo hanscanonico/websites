@@ -1,0 +1,165 @@
+/* Tout est posé sur un quadrillage de carreaux : --c est le côté d'un carreau, --n le nombre de colonnes.
+   4 colonnes sur un téléphone, 8 sur une tablette, 12 sur un écran, 14 avec une marge s'il est large. Un mois et son titre remplissent toujours 32 ou 36 cases. */
+@property --c { syntax: '<length>'; inherits: true; initial-value: 90px; }
+
+:root { --cobalt: #1c3a8e; --nuit: #12296b; --email: #f5f8fa; --joint: #c9d3de; --manganese: #4c2a46; --jaune: #f6cb4c; }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { container-type: inline-size; background: var(--email); color: var(--cobalt); font: 400 1.0625rem/1.45 'Jacques Francois', 'Baskerville', 'Georgia', serif; }
+h1, h2, h3 { font-weight: 400; text-wrap: balance; }
+button, input, select { font: inherit; color: inherit; border-radius: 0; }
+a { color: inherit; text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+.saut { position: absolute; left: -99rem; top: 0; z-index: 9; padding: .8rem 1rem; background: var(--cobalt); color: #fff; }
+.saut:focus { left: 0; }
+
+.mur {
+  --n: 4; --g: 1; --bord: .17; --c: calc(100cqw / var(--n)); --x0: 0px; /* --g : première colonne occupée ; --bord : marge du texte dans son carreau */
+  overflow-x: clip;
+}
+@container (min-width: 640px) { .mur { --n: 8; } }
+@container (min-width: 1080px) { .mur { --n: 12; --bord: .24; } }
+@container (min-width: 1240px) { .mur { --n: 14; --g: 2; --bord: .06; } }
+@supports (width: round(down, 10px, 1px)) {
+  .mur { --c: min(136px, round(down, 100cqw / var(--n), 1px)); --x0: round(down, (100cqw - var(--n) * var(--c)) / 2, 1px); }
+}
+
+/* le mur : un motif de vingt-quatre carreaux blancs, peint au chargement ; à défaut, de simples joints */
+.mur { background: linear-gradient(var(--joint) 2px, #0000 2px) var(--x0) -1px / var(--c) var(--c), linear-gradient(90deg, var(--joint) 2px, #0000 2px) calc(var(--x0) - 1px) 0 / var(--c) var(--c), var(--email); }
+.grille { display: grid; grid-template-columns: repeat(var(--n), var(--c)); padding-left: var(--x0); }
+.entree, .lecture, .mois, .histoire { background: var(--carreaux, none) var(--x0) 0 / calc(6 * var(--c)) calc(4 * var(--c)); }
+
+/* ---- l'entrée ---- */
+.entree { grid-auto-rows: var(--c); padding-top: calc(var(--c) / 2); background-position-y: calc(var(--c) / -2); }
+h1 { grid-column: 1 / -1; grid-row: 1 / span 2; font-size: calc(var(--c) * .625); line-height: var(--c); padding-left: calc(var(--c) * var(--bord)); margin-left: -.03em; letter-spacing: -.012em; white-space: nowrap; color: var(--cobalt); text-shadow: 0 0 .03em rgb(28 58 142 / .45); }
+h1 span { display: block; }
+.idee { grid-column: 1 / -1; padding: 0 calc(var(--c) * var(--bord)); line-height: calc(var(--c) / 4); }
+.naissance { grid-column: 1 / -1; grid-row: span 2; }
+fieldset { border: 0; padding: 0; position: relative; }
+legend { position: absolute; left: calc(var(--c) * var(--bord)); bottom: 100%; padding: 0; line-height: calc(var(--c) / 4); }
+.cases { display: grid; grid-template-columns: repeat(4, var(--c)); grid-auto-rows: var(--c); }
+.case { position: relative; display: block; }
+.case.large { grid-column: span 2; }
+label.large::after { content: ''; position: absolute; right: calc(var(--c) * .2); top: 43%; border: solid var(--cobalt); border-width: 0 2px 2px 0; width: .55rem; height: .55rem; rotate: 45deg; pointer-events: none; }
+.case span { position: absolute; left: 0; right: 0; bottom: calc(var(--c) * .13); text-align: center; font-size: .9375rem; line-height: 1; pointer-events: none; }
+.case input, .case select { width: 100%; height: 100%; padding: 0 0 calc(var(--c) * .2); border: 0; background: none; text-align: center; font-size: calc(var(--c) * .4); line-height: 1; appearance: none; text-align-last: center; }
+.case select { font-size: calc(var(--c) * .33); cursor: pointer; }
+.case::before { content: ''; position: absolute; inset: calc(var(--c) * .055); border: 2px solid var(--cobalt); outline: 1px solid rgb(28 58 142 / .35); outline-offset: 3px; border-radius: 3px; pointer-events: none; }
+.case:focus-within::before { border-width: 4px; }
+.case input:focus, .case select:focus { outline: 0; }
+button.case { margin: 1px; background: var(--cobalt); color: #fff; border: 0; cursor: pointer; font-size: calc(var(--c) * .205); line-height: 1.15; padding: 0 .6rem; }
+button.case::before { border-color: rgb(255 255 255 / .85); outline-color: rgb(255 255 255 / .3); border-width: 1px; }
+button.case:hover { background: var(--nuit); }
+.refus { padding: 0 calc(var(--c) * var(--bord)); color: #a02c12; }
+
+.tableau { grid-column: 1 / -1; grid-row: span 4; position: relative; width: calc(4 * var(--c)); height: calc(4 * var(--c)); }
+.tableau canvas { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; }
+.tableau::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--joint) 2px, #0000 2px) 0 -1px / var(--c) var(--c), linear-gradient(90deg, var(--joint) 2px, #0000 2px) -1px 0 / var(--c) var(--c); pointer-events: none; }
+.cartel { grid-column: 1 / -1; grid-row: auto / span 2; padding: .5rem calc(var(--c) * var(--bord)); }
+.cartel .date { font-size: 1.5rem; line-height: 1.22; margin-bottom: .4rem; }
+.actions button, .cartel button { background: none; border: 0; padding: .55rem 0; margin-right: 1.1rem; text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; cursor: pointer; }
+.actions button:hover { text-decoration-thickness: 2px; }
+
+/* ---- l'année ---- */
+.lecture { grid-auto-rows: var(--c); }
+.mode { grid-column: 1 / -1; grid-row: auto / span 2; padding: calc(var(--c) * .1) calc(var(--c) * var(--bord)) 0; }
+.mode h2 { font-size: calc(var(--c) * .36); line-height: calc(var(--c) * .5); }
+.sommaire { grid-column: 1 / -1; grid-row: auto / span 2; padding: 0 calc(var(--c) * var(--bord)); display: flex; flex-wrap: wrap; align-content: start; column-gap: 1.1rem; }
+.sommaire a { padding: .5rem 0; }
+.regle { display: none; }
+.mois { grid-auto-rows: var(--c); scroll-margin-top: 0; border-top: 0; }
+.mois-titre { position: relative; grid-column: span 2; padding: 0 0 0 calc(var(--c) * var(--bord)); align-self: center; }
+.mois-titre h3 { font-size: calc(var(--c) * .285); line-height: 1.1; }
+.fete .mois-titre h3 { font-size: calc(var(--c) * .23); }
+.mois-titre p { font-size: .9375rem; line-height: 1.3; }
+.mois-titre .du { display: none; }
+
+.jour { position: relative; display: block; width: var(--c); height: var(--c); padding: 1px; border: 0; background: none; cursor: pointer; }
+.jour canvas { display: block; width: 100%; height: 100%; }
+.jour .nom { position: absolute; left: 0; right: 0; bottom: calc(var(--c) * .07); text-align: center; font-size: clamp(.6875rem, var(--c) * .122, 1.0625rem); line-height: 1; white-space: nowrap; color: var(--manganese); }
+.hiver .nom, .printemps .nom { color: var(--cobalt); }
+.jour.long .nom { letter-spacing: -.045em; }
+.jour:focus-visible { outline: 0; z-index: 2; }
+.jour:focus-visible::after, .jour.vous::after { content: ''; position: absolute; inset: 1px; border: 4px solid var(--cobalt); }
+.jour.vous::after { border-color: #e0862a; }
+
+/* ---- l'histoire, sur le bleu de Nevers ---- */
+.histoire { position: relative; isolation: isolate; color: #fff; background-color: #2347a8; background-blend-mode: multiply; }
+.histoire .grille { row-gap: calc(var(--c) * .25); padding-right: 0; }
+.histoire > .grille { padding-top: calc(var(--c) * .5); padding-bottom: calc(var(--c) * .5); }
+.histoire .titre { grid-column: 1 / -1; padding: 0 calc(var(--c) * var(--bord)); font-size: calc(var(--c) * .42); line-height: 1.12; }
+.histoire article, .horloge { grid-column: 1 / -1; padding: 0 calc(var(--c) * var(--bord)); }
+.histoire h3 { font-size: 1.5rem; line-height: 1.2; margin-bottom: .3rem; color: var(--jaune); }
+.cadran { position: relative; width: min(100%, calc(4 * var(--c))); aspect-ratio: 1; margin: 0 auto; }
+.cadran canvas, .cadran svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cadran canvas { filter: drop-shadow(0 5px 7px rgb(8 20 66 / .5)); }
+.cadran svg { fill: var(--nuit); }
+#secondes { fill: #b85034; }
+.heure { text-align: center; text-wrap: balance; font-size: 1.25rem; line-height: 1.35; margin-top: .8rem; font-variant-numeric: tabular-nums; }
+.histoire :focus-visible { outline-color: var(--jaune); }
+.notes { grid-column: 1 / -1; padding: 0 calc(var(--c) * var(--bord)); font-size: .9375rem; max-width: 46rem; }
+.notes p + p { margin-top: .7rem; }
+
+/* ---- la fiche d'un jour ---- */
+.fiche { margin: auto; padding: 0; border: 0; width: min(100vw, 30rem); max-width: 100vw; max-height: 100dvh; background: var(--email); color: var(--cobalt); overflow: auto; }
+.fiche::backdrop { background: rgb(18 41 107 / .78); }
+.fiche-carreau { aspect-ratio: 1; }
+.fiche-carreau canvas { display: block; width: 100%; height: 100%; }
+.fiche-texte { padding: 1.1rem 1.3rem 1.3rem; }
+.fiche h2 { font-size: 2.5rem; line-height: 1.1; margin: .1rem 0 .5rem; overflow-wrap: break-word; }
+.fiche .cette-annee { margin-top: .5rem; }
+.fiche .actions { display: grid; grid-template-columns: max-content 1fr; column-gap: 1.8rem; margin-top: .8rem; }
+.fiche .actions button { text-align: left; margin: 0; min-height: 2.75rem; }
+
+@media (hover: hover) { .jour:hover::after { content: ''; position: absolute; inset: 1px; border: 2px solid var(--cobalt); } }
+
+@container (min-width: 640px) {
+  h1 { grid-column: 1 / span 5; font-size: calc(var(--c) * .82); }
+  .idee { grid-column: 1 / span 4; }
+  .naissance { grid-column: 1 / span 4; grid-row: 4 / span 2; }
+  .tableau { grid-column: 5 / span 4; grid-row: 3 / span 4; }
+  .cartel { grid-column: 1 / -1; grid-row: 7 / span 2; }
+  .mode { grid-column: 1 / span 6; }
+  .histoire article { grid-column: span 4; }
+  .horloge { grid-column: 1 / span 4; grid-row: 2 / span 3; }
+  .notes { grid-column: 1 / span 7; }
+}
+@container (min-width: 1080px) {
+  h1 { grid-column: var(--g) / span 7; grid-row: 2 / span 2; font-size: calc(var(--c) * .98); translate: 0 calc(var(--c) * -.05); }
+  .idee, .naissance { grid-column: var(--g) / span 6; }
+  .idee { grid-row: 4; padding-top: calc(var(--c) * .17); font-size: 1.125rem; }
+  .naissance { grid-row: 5 / span 2; }
+  .cases { grid-template-columns: repeat(6, var(--c)); }
+  .tableau { grid-column: calc(var(--g) + 7) / span 5; grid-row: 1 / span 5; width: calc(5 * var(--c)); height: calc(5 * var(--c)); }
+  .cartel { grid-column: calc(var(--g) + 7) / span 5; grid-row: 6 / span 2; }
+  .mode { grid-column: var(--g) / span 6; grid-row: 1 / span 2; }
+  .sommaire { grid-column: calc(var(--g) + 7) / span 5; grid-row: 1 / span 2; padding-top: calc(var(--c) * .12); }
+  .regle { display: grid; position: sticky; top: 0; z-index: 4; height: calc(var(--c) / 2); align-items: center; background: var(--email); box-shadow: 0 1px 0 var(--joint), 0 -1px 0 var(--joint); line-height: 1.15; }
+  .regle span { text-align: center; }
+  .regle small { display: block; font-size: .8125rem; }
+  .regle .lu { grid-column: var(--g) / span 2; text-align: left; padding-left: calc(var(--c) * var(--bord)); }
+  .mois { scroll-margin-top: calc(var(--c) / 2); }
+  .mois-titre { grid-column: var(--g) / span 2; grid-row: span 3; align-self: start; padding-top: calc(var(--c) * .14); }
+  .mois-titre h3 { font-size: calc(var(--c) * .305); margin-bottom: .35rem; }
+  .fete .mois-titre { grid-row: span 2; }
+  .fete .mois-titre h3 { font-size: calc(var(--c) * .235); margin-bottom: .2rem; }
+  .fete .mois-titre p { font-size: .9375rem; }
+  .mois-titre p { font-size: 1rem; }
+  .mois-titre .du { display: block; position: absolute; top: calc(var(--c) * 1.13); }
+  .jour:nth-child(10n + 2) { grid-column-start: calc(var(--g) + 2); }
+  .histoire .titre, .notes { grid-column: var(--g) / span 7; }
+  .horloge { grid-column: var(--g) / span 4; grid-row: 2 / span 3; padding-right: calc(var(--c) * .4); }
+  .histoire article { grid-column: calc(var(--g) + 4) / span 4; padding-right: calc(var(--c) * .3); }
+  .histoire .r2, .histoire .r4 { grid-column: calc(var(--g) + 8) / span 4; }
+  .histoire .r5 { grid-column: calc(var(--g) + 4) / span 7; }
+}
+@container (min-width: 640px) {
+  .fiche { width: min(94vw, 58rem); }
+}
+@media (min-width: 760px) {
+  .fiche { width: min(94vw, 58rem); overflow: hidden; }
+  .fiche[open] { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .fiche-texte { padding: 2rem 1.8rem 1.2rem; display: flex; flex-direction: column; }
+  .fiche .actions { margin-top: auto; grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le jour du topinambour</title>
+<meta name="description" content="En 1793, la République a donné à chaque jour une plante, une bête, une pierre ou un outil. Trouvez le vôtre sur un mur de 366 carreaux peints.">
+<meta property="og:title" content="Le jour du topinambour">
+<meta property="og:description" content="En 1793, la République a donné à chaque jour une plante, une bête, une pierre ou un outil. Trouvez le vôtre sur un mur de 366 carreaux peints.">
+<meta property="og:image" content="https://hanscanonico.github.io/websites/gallery/shots/topinambour.webp">
+<meta name="theme-color" content="#f3f6f8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23f6f8f9' stroke='%231c3a8e' stroke-width='2'/%3E%3Cg fill='%23e5ac2e' stroke='%2395620f'%3E%3Cellipse cx='16' cy='7.5' rx='3' ry='5'/%3E%3Cellipse cx='16' cy='24.5' rx='3' ry='5'/%3E%3Cellipse cx='7.5' cy='16' rx='5' ry='3'/%3E%3Cellipse cx='24.5' cy='16' rx='5' ry='3'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%231c3a8e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="saut" href="#histoire">Passer le mur de carreaux</a>
+<div class="mur" id="mur">
+
+  <header class="entree grille">
+    <h1><span>Le jour du</span> <span>topinambour</span></h1>
+    <p class="idee">En 1793, la République donne à chaque jour une plante, une bête, une pierre ou un outil. Trouvez le vôtre.</p>
+
+    <form class="naissance" id="naissance" novalidate>
+      <fieldset>
+        <legend>Votre date de naissance</legend>
+        <div class="cases">
+          <label class="case"><span>jour</span><input id="j" inputmode="numeric" autocomplete="bday-day" maxlength="2" required></label>
+          <label class="case large"><span>mois</span><select id="m" autocomplete="bday-month" required>
+            <option value="" selected></option><option value="1">janvier</option><option value="2">février</option><option value="3">mars</option><option value="4">avril</option><option value="5">mai</option><option value="6">juin</option><option value="7">juillet</option><option value="8">août</option><option value="9">septembre</option><option value="10">octobre</option><option value="11">novembre</option><option value="12">décembre</option>
+          </select></label>
+          <label class="case"><span>année</span><input id="a" inputmode="numeric" autocomplete="bday-year" maxlength="4" required></label>
+          <button class="case large" type="submit">Trouver mon jour</button>
+        </div>
+      </fieldset>
+      <p class="refus" id="refus" role="alert"></p>
+    </form>
+
+    <div class="tableau" id="tableau"><canvas id="peinture" role="img" aria-label=""></canvas></div>
+    <div class="cartel" aria-live="polite">
+      <p class="date" id="cartel-date"></p>
+      <p id="cartel-note"></p>
+      <p class="actions"><button type="button" id="voir">Voir le carreau sur le mur</button> <button type="button" id="retour" hidden>Revenir à aujourd’hui</button></p>
+    </div>
+  </header>
+
+  <section class="lecture grille" aria-label="Comment lire le mur">
+    <div class="mode">
+      <h2>L’année entière</h2>
+      <p>Chaque mois a trente jours, en trois décades de dix. Le cinquième jour de la décade est une bête, le dixième un outil. Les autres sont des plantes, sauf en nivôse, quand la terre dort : ce mois-là, des pierres et des métaux.</p>
+    </div>
+    <nav class="sommaire" id="sommaire" aria-label="Aller à un mois"></nav>
+  </section>
+
+  <main id="annee">
+    <div class="regle grille" id="regle" aria-hidden="true"></div>
+  </main>
+
+  <section class="histoire" id="histoire">
+    <div class="grille">
+      <h2 class="titre">Douze ans d’un autre temps</h2>
+
+      <div class="horloge">
+        <div class="cadran" id="cadran">
+          <canvas id="assiette"></canvas>
+          <svg viewBox="-100 -100 200 200" aria-hidden="true">
+            <g id="heures"><path d="M-2.6 14 L-3.4 -30 Q-8 -38 0 -52 Q8 -38 3.4 -30 L2.6 14 Z"/></g>
+            <g id="minutes"><path d="M-1.8 16 L-1.5 -72 L0 -78 L1.5 -72 L1.8 16 Z"/></g>
+            <g id="secondes"><path d="M-.6 22 L-.4 -76 L.4 -76 L.6 22 Z"/></g>
+            <circle r="4.6"/>
+          </svg>
+        </div>
+        <p class="heure" id="heure" role="timer"></p>
+      </div>
+
+      <article class="r1">
+        <h3>Cinq heures à midi</h3>
+        <p>Le jour aussi change : dix heures de cent minutes, chacune de cent secondes. Il est dix heures à minuit et cinq heures à midi. Ce cadran suit votre montre. Très peu d’horloges furent faites ainsi, et la loi suspend l’heure décimale dès le 7 avril 1795.</p>
+      </article>
+      <article class="r2">
+        <h3>Un jour de repos sur dix</h3>
+        <p>La semaine disparaît au profit de la décade. On compte primedi, duodi, tridi, et on se repose le décadi. C’est neuf jours de travail d’affilée au lieu de six.</p>
+      </article>
+      <article class="r3">
+        <h3>Des carottes à la place des saints</h3>
+        <p>Les noms sont de Fabre d’Églantine, un poète, aidé par André Thouin, jardinier en chef du Jardin des plantes. Chaque jour avait eu son saint ; il aurait son légume. Fabre voulait un temps « où un laboureur est plus estimé que tous les rois de la terre ».</p>
+      </article>
+      <article class="r4">
+        <h3>Un nom pour la vie</h3>
+        <p>À Nancy, on donna le nom du jour à des enfants trouvés, comme nom de famille. Il y eut ainsi des Mélisse, des Argile, des Vertu et des Poule.</p>
+      </article>
+      <article class="r5">
+        <h3>Le dernier carreau</h3>
+        <p>Napoléon rétablit l’ancien calendrier au 1er janvier 1806. La veille était un 10 nivôse, jour du fléau. La Commune de Paris ressortira l’autre en mai 1871, pour quelques semaines, en l’an 79.</p>
+      </article>
+    </div>
+
+    <footer class="grille">
+      <div class="notes">
+        <p>Les 366 dessins sont tracés par du code, dans votre navigateur, avec les couleurs de la faïence de Nevers : bleu de cobalt, violet de manganèse, vert, jaune et un peu de rouge. Aucun de ces carreaux n’existe.</p>
+        <p>L’année commence ici le jour de l’équinoxe d’automne à Paris, comme le voulait le décret du 4 frimaire an II. D’autres règles circulent pour les années d’après 1805, avec parfois un jour d’écart.</p>
+        <p>Noms des jours et histoire : <a href="https://fr.wikipedia.org/wiki/Calendrier_r%C3%A9publicain">Calendrier républicain</a>, sur Wikipédia, d’après le rapport de Fabre d’Églantine et les travaux de James Guillaume. Équinoxes calculés avec PyEphem. Caractère : Jacques Francois, d’après une fonte gravée vers 1760.</p>
+        <p><a href="../index.html">Les autres sites de la série</a></p>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<dialog class="fiche" id="fiche" aria-labelledby="fiche-nom">
+  <div class="fiche-carreau"><canvas id="grand" role="img" aria-label=""></canvas></div>
+  <div class="fiche-texte">
+    <p id="fiche-date"></p>
+    <h2 id="fiche-nom"></h2>
+    <p id="fiche-note"></p>
+    <p class="cette-annee" id="fiche-annee"></p>
+    <div class="actions">
+      <button type="button" id="avant">Jour précédent</button>
+      <button type="button" id="apres">Jour suivant</button>
+      <button type="button" id="garder">Enregistrer le carreau</button>
+      <button type="button" id="fermer">Fermer</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="pinceau.js"></script>
+<script src="motifs.js"></script>
+<script src="cadres.js"></script>
+<script src="dessins-automne.js"></script>
+<script src="dessins-hiver.js"></script>
+<script src="dessins-printemps.js"></script>
+<script src="dessins-ete.js"></script>
+<script src="jours.js"></script>
+<script src="calendrier.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
