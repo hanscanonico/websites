@@ -1,0 +1,42 @@
+# The collection at its own address, served from a computer at home. Nothing here opens a port to the internet:
+# cloudflared calls out to Cloudflare, and visitors come back through that. The tunnel's keys stay outside this folder.
+name: websites
+
+x-logs: &logs
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  web:
+    image: caddy:2.10.2-alpine
+    command: caddy run --config /srv/server/Caddyfile
+    restart: unless-stopped
+    logging: *logs
+    volumes:
+      - ..:/srv:ro
+    tmpfs: [/data, /config]
+    networks: [edge]
+    ports: ["127.0.0.1:8140:8080"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/up"]
+      interval: 20s
+      timeout: 4s
+      retries: 3
+      start_period: 5s
+    deploy: { resources: { limits: { memory: 192m } } }
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.9.3@sha256:072c067d25ccbe61d46e18f0d0723255f2bb5304f7317caa95b27031520ff92c
+    command: tunnel --no-autoupdate --config /srv/server/tunnel.yml run
+    restart: unless-stopped
+    logging: *logs
+    user: "${RUN_AS:-1000:1000}"
+    volumes:
+      - .:/srv/server:ro
+      - ${KEYS:?folder with the tunnel's keys}:/keys:ro
+    networks: [edge]
+    depends_on: { web: { condition: service_healthy } }
+    deploy: { resources: { limits: { memory: 128m } } }
+
+networks:
+  edge:

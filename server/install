@@ -1,0 +1,25 @@
+#!/bin/sh
+# Once per machine: a timer that keeps the checkout and the containers up to date.
+set -eu
+here="$(cd "$(dirname "$0")" && pwd)"
+units="$HOME/.config/systemd/user"
+mkdir -p "$units"
+cat > "$units/websites-update.service" <<EOF
+[Unit]
+Description=Update the websites from GitHub
+[Service]
+Type=oneshot
+ExecStart=$here/update
+EOF
+cat > "$units/websites-update.timer" <<EOF
+[Unit]
+Description=Look for new websites every two minutes
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=2min
+[Install]
+WantedBy=timers.target
+EOF
+systemctl --user daemon-reload
+systemctl --user enable --now websites-update.timer
+"$here/update" --now

@@ -18,4 +18,6 @@ time{display:block;margin-top:1.2em;font-size:15px;opacity:.82}
 article a.pic{display:block;align-self:end;line-height:0}
 article img{width:100%;height:auto;display:block}
 @media(max-width:760px){article{grid-template-columns:minmax(0,1fr);padding:36px 0 0;gap:26px}article div{padding:0 18px;order:1}article a.pic{order:2}}
+footer{padding:clamp(32px,4vw,56px) clamp(18px,5vw,72px)}
+footer p{max-width:62ch;margin:0;font-size:16px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

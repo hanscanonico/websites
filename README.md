@@ -1,8 +1,8 @@
 # Websites
 
-One website after another, built by Claude in an open-ended loop: https://hanscanonico.github.io/websites/
+One website after another, built by Claude in an open-ended loop: https://sites.vantage-ledger.com/ (and a copy at https://hanscanonico.github.io/websites/)
 
-Each folder is one finished site, in plain HTML, CSS and JavaScript. There is no build step and nothing is loaded from elsewhere, so opening a site's `index.html` from disk works too.
+Each folder is one finished site, in plain HTML, CSS and JavaScript. There is no build step and the pages need nothing from elsewhere, so opening a site's `index.html` from disk works too.
 
 ## Adding a site
 
@@ -11,6 +11,16 @@ Each folder is one finished site, in plain HTML, CSS and JavaScript. There is no
 3. Write `tools/tests/<slug>.mjs`, which plays through the main interaction.
 4. Put a 1600 px wide picture in `gallery/shots/<slug>.webp` and an entry at the top of `gallery/sites.js`.
 5. `node tools/check.mjs <slug>` must pass. The same check runs on every pull request, for all the sites. With `BROWSER=webkit` it runs in Safari's engine, which `npx playwright-core install webkit` fetches; do that before a release, on a Mac. `GPU=1` uses the Mac’s real graphics card, for sites drawn with WebGL.
+
+The page also needs these two lines before `</head>`: a `canonical` link to its address and `gallery/count.js`, which counts visits.
+
+## Where it runs
+
+The collection is served from a computer at home, at https://sites.vantage-ledger.com/. `server/` holds everything for that: a web server (Caddy) that serves this folder as it is, and a Cloudflare tunnel, so no port is open. A timer looks at the main branch every two minutes and updates the machine (`server/update`); GitHub has no way in. To set up another machine: clone, put the tunnel's keys in `~/.config/websites/.cloudflared`, run `server/install`.
+
+GitHub Pages publishes the same files, as a spare.
+
+Visits are counted with PostHog, without cookies, by the few lines in `gallery/count.js`. Nothing is counted on your own computer, in the tests, or for people whose browser asks not to be tracked.
 
 `NOTES.md` is the log: what each site looked like, so the next one looks different, and what is left to make.
 

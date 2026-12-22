@@ -1,0 +1,35 @@
+# Serves the checkout as it is. Cloudflare takes care of https and keeps copies of the static files.
+{
+	auto_https off
+	admin localhost:2019
+	persist_config off
+}
+
+:8080 {
+	respond /up 200
+
+	root * /srv
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	@fonts path *.woff2 *.ttf
+	header @fonts Cache-Control "public, max-age=2592000"
+	@pictures path *.webp *.jpg *.png
+	header @pictures Cache-Control "public, max-age=86400"
+	# pages, scripts and styles are checked again at each visit, so a new page never meets an old script
+	@rest not path *.woff2 *.ttf *.webp *.jpg *.png
+	header @rest Cache-Control "private, no-cache"
+
+	file_server {
+		hide .git .github .claude .gitignore server tools
+	}
+
+	handle_errors {
+		header Content-Type "text/html; charset=utf-8"
+		respond `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Nothing here</title><body style="font:18px/1.5 system-ui;margin:12vh 8vw"><h1>There is no page at this address</h1><p><a href="/">All the websites</a>` {err.status_code}
+	}
+}
