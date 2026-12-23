@@ -5,4 +5,6 @@ ingress:
     service: http://web:8080
   - hostname: neans.vantage-ledger.com # a site of its own, in the repository hanscanonico/neans; it joins this network
     service: http://neans:8080
+  - hostname: papillon.vantage-ledger.com # the same, for the repository hanscanonico/papillon
+    service: http://papillon:8080
   - service: http_status:404
