@@ -1,5 +1,8 @@
 /* Newest first. b and i are the band's background and ink, taken from the site itself. */
 const SITES = [
+  { slug: 'the-sky-that-day', title: 'The sky that day', date: '2026-12-23', b: '#6e6e6e', i: '#fff', w: 1600, h: 1000,
+    text: 'Name a place and a day since 1940, and a camera shows you its sky: the clouds from the weather records, the Sun, the Moon and the stars where they stood, over the real hills and houses. Take the picture, and it comes out on the paper of its time.',
+    alt: 'The words “The sky that day” written in smoke across a dusk sky, above a crescent Moon and the dark roofs of Greenwich, with the black rings of a camera lens below' },
   { slug: 'au-fil-de-leau', title: 'Au fil de l’eau', date: '2026-12-23', b: '#f5c83b', i: '#17304a', w: 1600, h: 1000,
     text: 'Fold a paper boat and put it on the river nearest you, anywhere in mainland France. It really drifts to the sea, over days or weeks, as fast as the rivers are running today and past the towns, forests and bridges that stand on their banks. In French.',
     alt: 'A red paper boat on waves of cut paper, between the church of Creissels and the houses of Millau, with a white cable-stayed viaduct across the sky' },

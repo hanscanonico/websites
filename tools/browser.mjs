@@ -39,7 +39,8 @@ export async function open(browser, url, { w, h, dpr = 1, dark = false, reduced 
   const ours = t => /GPU stall due to ReadPixels/.test(t); // the headless browser copying a WebGL canvas into its picture; the page did nothing
   page.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !ours(m.text())) problems.push(`${m.type()}: ${m.text()}`); });
   page.on('pageerror', e => problems.push('exception: ' + (e.stack || e.message)));
-  page.on('requestfailed', r => problems.push('request failed: ' + r.url()));
+  // a download that the page itself called off is no fault
+  page.on('requestfailed', r => { if (!/ABORTED|cancel/i.test(r.failure()?.errorText || '')) problems.push(`request failed: ${r.url()} (${r.failure()?.errorText})`); });
   await before?.(page); // a page that lives on a server's data gets a stand-in for it
   await page.goto(url, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready.then(() => {}));

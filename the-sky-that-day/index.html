@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The sky that day: a camera for any day since 1940</title>
+<meta name="description" content="Give a place and a day since 1940 and photograph its sky: the clouds from the weather records, the Sun, Moon and stars where they really stood, above the real hills and houses. Then print it the way that decade would have.">
+<meta property="og:title" content="The sky that day">
+<meta property="og:description" content="A camera for any day since 1940. The clouds come from the weather records, the Sun, Moon and stars stand where they stood, and the print looks like its decade.">
+<meta property="og:image" content="https://hanscanonico.github.io/websites/gallery/shots/the-sky-that-day.webp">
+<meta name="theme-color" content="#6e6e6e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231b1b1b'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%23385fa8'/%3E%3Cpath d='M7 19c2-3 5-3 6-1 2-3 7-3 8 0 2-1 4 0 4 2a10 10 0 0 1-17 2z' fill='%23fff'/%3E%3Ccircle cx='16' cy='3' r='1.700' fill='%23e8443f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="canonical" href="https://sites.vantage-ledger.com/the-sky-that-day/">
+<script defer src="../gallery/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#known">Skip the camera</a>
+<main>
+
+<section class="top" aria-label="The camera">
+  <div class="view" id="view">
+    <img class="first" id="first" src="shots/moon.webp" width="1600" height="900" alt="Dusk over the roofs of Greenwich, with a crescent Moon in the south-west">
+    <canvas id="sky" tabindex="0" role="application" aria-label="The sky. The arrow keys turn the camera."></canvas>
+    <h1>The sky that day</h1>
+    <div class="names" id="names" aria-hidden="true" hidden></div>
+    <p class="where" id="where">Greenwich, London, 20 July 1969, 21:17<span>Two people have just landed on that Moon.</span></p>
+    <p class="wait" id="wait" role="status" hidden></p>
+    <div class="blink" id="blink" aria-hidden="true"></div>
+  </div>
+
+  <div class="body">
+    <form class="ask" id="ask" autocomplete="off">
+      <p class="lead">Name a place and a day since 1940, and this camera shows its sky. <span>The clouds come from the weather records. The Sun, the Moon and the stars stand where they stood.</span></p>
+      <div class="field place"><label for="place">Place</label><input id="place" type="text" value="Greenwich, London" role="combobox" aria-expanded="false" aria-controls="found" aria-autocomplete="list" spellcheck="false"><ul id="found" role="listbox" aria-label="Places found" hidden></ul></div>
+      <div class="field"><label for="day">Day</label><input id="day" type="date" min="1940-01-01" value="1969-07-20" required></div>
+      <p class="odd" id="odd" role="alert" hidden></p>
+      <div class="keys"><button type="button" id="here">Where I am now</button><button type="button" id="any">Any day, anywhere</button></div>
+    </form>
+
+    <div class="lens" role="group" aria-label="The rings of the lens">
+      <div class="ring" id="hour"><span class="tag">Hour</span><output>21:17</output><canvas role="slider" tabindex="0" aria-label="Hour"></canvas></div>
+      <div class="ring" id="turn"><span class="tag">Direction</span><output>south-west</output><canvas role="slider" tabindex="0" aria-label="Direction"></canvas></div>
+      <div class="ring" id="tilt"><span class="tag">Tilt</span><output>10° up</output><canvas role="slider" tabindex="0" aria-label="Tilt"></canvas></div>
+      <div class="ring" id="zoom"><span class="tag">Lens</span><output>32 mm</output><canvas role="slider" tabindex="0" aria-label="Lens"></canvas></div>
+    </div>
+
+    <div class="act">
+      <button type="button" class="shutter" id="shutter"><span class="cap" aria-hidden="true"></span>Take the picture</button>
+      <div class="keys"><button type="button" id="sun">Face the Sun</button><button type="button" id="moon">Face the Moon</button><button type="button" id="run" aria-pressed="false">Let the day go by</button><button type="button" id="label" aria-pressed="false">Show the names</button></div>
+      <p class="says" id="says">A clear sky.</p><p class="unseen" id="heard" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="print" id="print" hidden aria-labelledby="print-h">
+  <div class="table"><div class="card" id="card"><div class="front"><canvas id="picture" role="img"></canvas><span class="edge" id="edge"></span></div><div class="back" id="back" hidden></div></div></div>
+  <div class="beside">
+    <h2 id="print-h" tabindex="-1">Your print</h2>
+    <p id="about"></p>
+    <div class="keys"><button type="button" id="over">Turn it over</button><button type="button" id="save">Save the picture</button><button type="button" id="link">Copy a link to this sky</button></div>
+    <p class="field"><label for="style">Print it like the</label><select id="style"></select></p>
+    <form class="write" id="write"><label for="words">Have a plane write in this sky</label><span><input id="words" type="text" maxlength="26" placeholder="Happy birthday Mum" autocomplete="off"><button>Write it</button></span></form>
+    <p class="note" id="done" role="status"></p>
+  </div>
+  <div class="album" id="album" hidden><h3>Your pictures</h3><ul></ul><button type="button" id="empty">Throw them all away</button></div>
+</section>
+
+<section class="known" id="known" aria-labelledby="known-h">
+  <h2 id="known-h" tabindex="-1">Days everybody knows</h2>
+  <p class="lead">Nobody took these pictures. The camera on this page did, from the records of that hour. Choose one to stand there and look round.</p>
+  <ul class="wall" id="wall"></ul>
+</section>
+
+<section class="every" id="every" aria-labelledby="every-h">
+  <h2 id="every-h">The same day, every year</h2>
+  <p class="lead">Your birthday, for instance: one frame a year, from the same spot at the same hour. It uses the place, day and direction the camera is set to.</p>
+  <p class="from"><label for="since">Start in</label> <input id="since" type="number" min="1940" max="2026" value="1990" inputmode="numeric"> <button type="button" id="roll">Develop the film</button> <button type="button" id="halt" hidden>Stop</button></p>
+  <div class="film" id="film"></div>
+  <p class="note" id="rolled" role="status"></p>
+</section>
+
+<section class="air" id="air" aria-labelledby="air-h">
+  <h2 id="air-h">Take the air apart</h2>
+  <p class="lead">A sky is sunlight sorted by air. Here is one evening four times, with a part of the air taken away each time.</p>
+  <ul class="four" id="four"></ul>
+  <p class="from"><button type="button" id="mine">Do it with my sky</button> <span class="note" id="whose" role="status">Marseille, 21 June 1990, ten minutes after sunset</span></p>
+</section>
+
+<section class="trust" id="trust" aria-labelledby="trust-h">
+  <h2 id="trust-h">How far can you trust it?</h2>
+  <div class="two">
+    <div>
+      <p>The Sun, the Moon and the planets are where they were, to a small fraction of a degree. Clouds are another matter.</p>
+      <p>The weather comes from ERA5, a reconstruction by the European weather centre. It feeds the old measurements into a modern forecast model, hour by hour, for squares about 25 kilometres wide. How much cloud it has, and at what height, is what you see here. It is always about six days behind; for the days since then the latest forecast stands in.</p>
+      <p>I checked it against people. At weather stations an observer looks up and writes down how many eighths of the sky are covered. For <b>282</b> hours picked by chance, in 30 cities between 1950 and 2022, the record was within two eighths of the observer <b>77 times in 100</b>. It was plainly wrong, clear for covered or the reverse, <b>9 times in 100</b>.</p>
+      <p>On 16 July 1969, just before Apollo 11 left, NASA noted nine tenths of thin high cloud. The record has ten.</p>
+    </div>
+    <figure>
+      <div class="plot" id="plot"></div>
+      <figcaption id="dot" aria-live="polite">Each dot is one of those hours. In the light band the two agree to within two eighths. Point at a dot, or choose it to open that sky.</figcaption>
+    </figure>
+  </div>
+  <div class="two lists">
+    <div><h3>Known</h3><ul>
+      <li>the Sun, Moon, planets and 9,096 stars, and eclipses</li>
+      <li>how much low, middle and high cloud there was that hour</li>
+      <li>rain, snow, wind and temperature</li>
+      <li>volcanic dust in the upper air, month by month</li>
+      <li>magnetic storms, which decide how far the northern lights reach (until December 2026)</li>
+      <li>the shape of the land, and where woods, water and houses are today</li>
+    </ul></div>
+    <div><h3>Made up</h3><ul>
+      <li>the shape and place of each cloud, and of the northern lights</li>
+      <li>fog, which is guessed from damp, still air</li>
+      <li>haze, which follows the dampness only: no smog, no desert dust</li>
+      <li>most heights of houses, all windows, roofs and trees; and they are today’s houses, even in a picture of 1944</li>
+      <li>the street lamps: the camera leaves out the glow of big cities, so night skies are darker than they were</li>
+      <li>the look of the print, which imitates the films of its decade</li>
+    </ul></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="chart" id="chart" aria-hidden="true"></div>
+  <h2>Where it all comes from</h2>
+  <p><b>Weather:</b> <a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo</a> (CC BY 4.0), from <a href="https://doi.org/10.24381/cds.adbb2d47">ERA5</a>, Copernicus Climate Change Service; neither the European Commission nor ECMWF answers for what is made of it here. <b>Observers:</b> <a href="https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database">NOAA Integrated Surface Database</a>.</p>
+  <p><b>Land:</b> <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>, from SRTM, EU-DEM, national surveys and others. <b>Map:</b> <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://openmaptiles.org">OpenMapTiles</a>, data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. <b>Names of places:</b> <a href="https://www.geonames.org">GeoNames</a> (CC BY 4.0), through Open-Meteo.</p>
+  <p><b>Sky:</b> Jean Meeus, <i>Astronomical Algorithms</i>; <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html">planet orbits</a> from JPL; <a href="http://tdc-www.harvard.edu/catalogs/bsc5.html">Yale Bright Star Catalogue</a>; <a href="https://svs.gsfc.nasa.gov/4851/">Milky Way</a> and <a href="https://svs.gsfc.nasa.gov/4720/">Moon</a> pictures from NASA’s Scientific Visualization Studio. <b>Storms:</b> <a href="https://kp.gfz.de/">Kp index</a>, GFZ Potsdam (CC BY 4.0), and the magnetic pole of each year from the <a href="https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field">International Geomagnetic Reference Field</a>. <b>Volcanoes:</b> <a href="https://data.giss.nasa.gov/modelforce/strataer/">NASA GISS</a>. <b>Colours of the air:</b> after <a href="https://sebh.github.io/publications/egsr2020.pdf">Sébastien Hillaire, 2020</a>.</p>
+  <p><b>The known days:</b> <a href="https://en.wikipedia.org/wiki/Moonrise,_Hernandez,_New_Mexico">Hernandez</a>, <a href="https://www.metoffice.gov.uk/research/library-and-archive/archive-hidden-treasures/d-day">D-Day</a>, <a href="https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2023/weather-for-the-coronation-update">the coronation</a>, <a href="https://www.history.com/articles/the-first-4-minute-mile-60-years-ago">the mile</a>, <a href="https://www.nationalgeographic.com/photography/article/130828-picture-martin-luther-king-march-washington-freedom-dream">the dream</a>, <a href="https://www.guitarworld.com/artists/last-gigs-beatles">the roof</a>, <a href="https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-15_Launch_Weather.htm">Apollo 11</a>, <a href="https://www.smithsonianmag.com/arts-culture/turning-point-79366582/">the wire</a>, <a href="https://hydroquebec.com/learning/notions-de-base/tempete-mars-1989.html">Québec</a>, <a href="https://www.berlin.de/landesdenkmalamt/denkmale/highlight-berliner-mauer/mauer-denkmale/bornholmer-strasse-649637.en.php">Berlin</a>, <a href="https://pubs.usgs.gov/pinatubo/self/">Pinatubo</a>, <a href="https://moonblink.info/Eclipse/eclipse/1999_08_11/data">the eclipse</a>, <a href="https://www.faa.gov/lessons_learned/transport_airplane/accidents/N160US">the Hudson</a>, <a href="https://www.usgs.gov/programs/geomagnetism/science/may-10-2024-magnetic-disturbance">May 2024</a>.</p>
+  <p>The place and day you choose go to the weather, map and height services above, and nowhere else. Your pictures stay in this browser. The page is the grey of a photographer’s card, which gives back 18% of the light, so that nothing around a picture changes its colours. Lettering: National Park, by The National Park Project Authors (SIL Open Font License).</p>
+  <p><a class="home" href="../index.html">All the websites</a></p>
+</footer>
+
+<script defer src="astro.js"></script><script defer src="air.js"></script><script defer src="clouds.js"></script><script defer src="scene.js"></script><script defer src="film.js"></script><script defer src="engine.js"></script><script defer src="weather.js"></script><script defer src="land.js"></script><script defer src="smoke.js"></script><script defer src="data.js"></script><script defer src="days.js"></script><script defer src="rings.js"></script><script defer src="page.js"></script><script defer src="rest.js"></script>
+</body>
+</html>

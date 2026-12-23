@@ -26,6 +26,7 @@ The brief: keep making websites, on any topic, with whatever it takes, until tol
 | wet-into-wet | white watercolour paper with a real grain; every colour on the page is paint, everything you press is drawn in blue-black ink outline; indigo wash as the last section | Sansita Swashed + Laila | WebGL 2 water simulation you paint on (mix, lean, dry, lift, mask); six pictures that paint themselves; a chart of eight paints over each other |
 | solid-ground | the official colours of the geological ages on a pale grey ground, pins and lines in black and white, one yellow for everything you press; the page is a stack of rock layers whose edges are real seismograms; the title’s letters stand on eleven stations | Geologica (its sharpness axis follows the shaking) | live: a recorder on the server listens to 877 seismometers; WebGL 2 globe with pins; replay of ten great earthquakes and of any moment since the recording began; when the waves passed under your town; record section |
 | au-fil-de-leau (French) | a tunnel book: flat cut paper, one plane behind the other, in a card frame on egg-yolk yellow; sections in pink, sea blue and leaf green with torn or scalloped edges; buttons cut slightly askew; a candle in the boat at night | Londrina Solid + Overlock | live: a service on the server moves paper boats down every river of France at the speed of today’s water, for days; a sheet you draw on and fold in nine steps; valley drawn from the real land cover, towns, bridges, Sun, stars and weather; a logbook folded like a concertina; map coloured by today’s flow |
+| the-sky-that-day | the grey card of a photographer (18% grey) with white keys and the black metal rings of a lens; a living sky fills the top, the title is written in it with smoke; every print on the paper of its decade; no colour outside the pictures | National Park | WebGL 2 camera for any place and hour since 1940: light scattered in real air, clouds from the weather records, Sun, Moon, planets, stars, eclipses, northern lights, volcanic dust; hills and houses worked out in a worker; prints of eight decades, words written by a plane, one day of the year as a film, 282 dots against people who looked up |
 
 Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 
@@ -98,6 +99,19 @@ Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 - A shortcut in the data comes back where nobody looks. Lakes were only sought inside France, so boats crossed Lake Geneva at the speed of a river. Follow the longest and the oddest cases to the end, by name.
 - Rules for words have to be tried on every name in the data, not on ten good examples. Which French article goes with a river, a lake or a castle took word lists, and the wrong ones only showed when all of them were printed.
 - When several scripts share one page, a new name at the top of one can stop another. Load them together after every change.
+- A page that opens with a still picture and then goes live: same lens, same light and same crop to the pixel, or everybody sees the change. Make the still with the page itself.
+- The window and a print of another shape should show as much sky as each other. Fix the diagonal field of view, not the width.
+- Half-float pictures end at 65,504. A full Moon over a night sky is brighter than that, so hold its disc back before it is drawn. The eye does the same.
+- “Wait until it is calm” needs a list of waiters: the second caller replaced the first, and the page waited for ever.
+- An archive that takes up to 30 seconds: show at once what needs no archive (the Sun, the Moon, the land), and say what is still on its way.
+- To say how good a model is, compare it with people who were there. 282 cloud reports gave one honest number for the page and 282 skies to open.
+- From disk (`file://`), a font preload fails in Chrome and `Blob.stream()` inside a worker fails in Safari. Leave the first out; write the bytes into the stream by hand instead of the second.
+- A test script that hides a part of the page changes what the page measures. Scroll instead.
+- `docker compose up --build` gave every image a new id each time, so each update restarted the recorder. `BUILDX_NO_DEFAULT_ATTESTATIONS=1` keeps the id when nothing changed.
+- A worker with one “current place” in shared variables mixes two jobs as soon as something is awaited between them. Each job keeps its own state, a newer one stops it, and every later question names the job it belongs to.
+- Know the limits of a service at both ends: Open-Meteo's archive refuses the last hours of 1939 and its forecast refuses last year, so a film that reaches into this week needs both. My stand-in answered everything, for the second time.
+- A plain `{}` as a lookup table knows `constructor`. For keys that come out of a link, use a `Map`.
+- Whatever takes a picture has to wait until everything in it has arrived, also when somebody presses the button at once.
 
 ## Backlog (strongest first)
 
@@ -106,7 +120,6 @@ Gallery page: Host Grotesk, one full-width band per site in that site's colours.
   - Seven in the morning: always a radio station where it is 7 a.m., all the way round the Earth.
   - Actual size: works of art at their true size on your screen, next to each other.
   - Between the tides: when the beach is there, and what lives at each height.
-  - That day: the weather of any day since 1940, anywhere, told as a story.
   - Flip the Earth: the same satellite picture with south at the top, day after day.
   - A year of public holidays: somewhere it is nearly always a holiday; find the shortest route that never works.
 - The wolf fifth: why a piano cannot be in tune; move the wolf around the circle of fifths.

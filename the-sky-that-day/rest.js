@@ -1,0 +1,76 @@
+'use strict';
+// Below the camera: days everybody knows, the same day every year, the air taken apart, and the check against people who looked up
+{
+  const gentle = () => calm.matches ? 'auto' : 'smooth', up = () => { $('.top').scrollIntoView({ behavior: gentle() }); $('#sky').focus({ preventScroll: true }); };
+  /** stand somewhere else, from further down the page */
+  const visit = (o, why) => { if (!cam) return; S.words = ''; cam.smoke(null); go({ up: 28, ...o }); if (why) told(why); up(); };
+
+  // ---- the wall of known days
+  for (const k of KNOWN) {
+    const era = decadeOf(+k.day.slice(0, 4)), base = DECADES[era].shape, shape = k.tall ? 1 / base : base, h = Math.round(720 / Math.max(1, shape)), card = make('span', { className: `card e${era}` }, make('img', { src: `shots/${k.id}.webp`, width: Math.round(h * shape), height: h, alt: k.alt, loading: 'lazy', decoding: 'async' }));
+    if (era === 1960) card.append(make('span', { className: 'edge', textContent: `${MONTHS[+k.day.slice(5, 7) - 1]} ${k.day.slice(2, 4)}` }));
+    const b = make('button', { type: 'button' }, card); b.setAttribute('aria-label', `${k.title}: stand there`); b.onclick = () => visit(k, `${k.title}.`);
+    const li = make('li', { className: k.tall ? 'long' : '' }, b, make('h3', { textContent: k.title }), make('p', { className: 'when', textContent: `${k.name}, ${dated(k.day)}, ${clock(k.min)}` }), make('p', { textContent: k.text })); li.style.setProperty('--shape', shape); $('#wall').append(li);
+  }
+
+  // ---- the same day, every year
+  const film_ = $('#film'), says = $('#rolled'), since = $('#since'), rollBtn = $('#roll'), haltBtn = $('#halt'); let turn = 0, stopped = null; since.max = today().slice(0, 4);
+  const store = { key: '', days: {} }; try { const s = JSON.parse(localStorage.getItem('sky-years')); if (typeof s.key === 'string' && Object.values(s.days).every(d => d.n > 0 && Array.isArray(d.t))) Object.assign(store, s); } catch { /* start with an empty shelf */ }
+  const saveYears = () => { try { localStorage.setItem('sky-years', JSON.stringify({ key: store.key, days: Object.fromEntries(Object.entries(store.days).filter(([d]) => !fresh_(d))) })); } catch { /* the pictures still work */ } }, inside = () => innerWidth <= 760 ? 3 : 6;
+  const total = (d, i) => 1 - (1 - (d.low[i] || 0) / 100) * (1 - (d.mid[i] || 0) / 100) * (1 - (d.high[i] || 0) / 100);
+  const swap = (off, on) => { const had = document.activeElement === off; on.hidden = false; off.hidden = true; if (had) on.focus({ preventScroll: true }); };
+  // the camera goes somewhere else: the film of this place ends here
+  V.leave = () => { if (rollBtn.hidden) { turn++; stopped?.abort(); swap(haltBtn, rollBtn); says.textContent = 'The film stopped, because you went to another place.'; } };
+  async function roll() {
+    const year = +today().slice(0, 4), from = clamp(Math.round(+since.value) || 1990, 1940, year), o = setting(), mine = ++turn, days = []; since.value = from; stopRun(); while (!S.land && landWaits() && mine === turn) await pause(100); const land = S.land;
+    for (let y = from; y <= year; y++) { const d = `${y}-${o.day.slice(5)}`; if (real(d) && d >= FIRST && d <= today()) days.push(d); }
+    if (!days.length) { says.textContent = 'That day has not come round since then. Choose an earlier year.'; return; }
+    const n = inside(), frames = {}; film_.replaceChildren(); for (let i = 0; i < days.length; i += n) { const strip = make('div', { className: 'strip' }); strip.style.setProperty('--in', n); for (let j = 0; j < n; j++) { const day = days[i + j]; if (!day) { strip.append(make('span', { className: 'none' })); continue; } const c = make('canvas', { width: 330, height: 220 }), b = make('button', { type: 'button', disabled: true }, c, make('b', { textContent: day.slice(0, 4) })); b.setAttribute('aria-label', `${day.slice(0, 4)}, not developed yet`); b.onclick = () => visit({ ...o, words: undefined, day }, ''); strip.append(b); frames[day] = { b, c }; } film_.append(strip); }
+    const key = [o.lat.toFixed(2), o.lon.toFixed(2), o.day.slice(5), o.zone].join(' '); if (store.key !== key) { store.key = key; store.days = {}; } const known = [OPENING, ...KNOWN].filter(k => k.lat === o.lat && k.lon === o.lon); for (const k of known) if (frames[k.day]) store.days[k.day] ||= k.w;
+    stopped = new AbortController(); swap(rollBtn, haltBtn); let done = 0, wrong = null; const ready = [], waits = days.filter(d => !store.days[d]), jobs = []; for (let i = waits.length; i > 0; i -= 3) jobs.push(waits.slice(Math.max(0, i - 3), i));
+    const report = () => { says.textContent = `${done} of ${days.length} developed.${waits.length && done < days.length ? ' The archive needs a few seconds for every year, so the film fills up slowly.' : ''}`; }; report(); ready.push(...days.filter(d => store.days[d]));
+    let left = 2; const fetcher = async () => { while (jobs.length && mine === turn && !stopped.signal.aborted && !wrong) { const part = jobs.shift(); try { const got = await Weather.days(o.lat, o.lon, part.map(d => [moment(d, 0, o.zone), moment(d, 1439, o.zone)]), stopped.signal); part.forEach((d, i) => { store.days[d] = got[i]; ready.push(d); }); saveYears(); } catch (e) { if (!stopped.signal.aborted) wrong = e; } } left--; }; fetcher(); fetcher();
+    while (mine === turn && (left > 0 || ready.length)) { const day = ready.shift(); if (!day) { await pause(60); continue; } const d = store.days[day], scene = skyOf({ ...o, day, d, land }), r = await darkroom(async () => { await landFit(o, 330, 220); cam.moment(scene, 1e3); return cam.shoot({ az: o.az, el: o.el, mm: o.mm }, PLAIN, 330, { passes: V.slow ? 2 : 14, scale: .5, quick: true }); }); if (mine !== turn) return; const { b, c } = frames[day]; c.getContext('2d').putImageData(new ImageData(r.px, r.w, r.h), 0, 0); b.disabled = false; b.title = `${Weather.words(scene)}, ${degrees(scene.w.t)}`; b.setAttribute('aria-label', `${day.slice(0, 4)}: ${b.title}`); done++; report(); if (done % 3 === 0) await pause(16); }
+    if (mine !== turn) return; swap(haltBtn, rollBtn); const got = days.filter(d => store.days[d]); says.textContent = `${wrong ? `The weather service ${wrong.status === 429 ? 'has had enough questions for now' : 'stopped answering'}, so ${days.length - got.length} years are missing. Develop the film again in a minute to go on. ` : stopped.signal.aborted ? 'Stopped. ' : ''}${got.length > 2 ? sums(got, o) : ''}`;
+  }
+  /** what the years have in common, counted from the same numbers as the pictures */
+  function sums(days, o) {
+    const rows = days.map(day => { const d = store.days[day], a = moment(day, 0, o.zone), i0 = Math.round((a - d.start) / HOUR), at = clamp(Math.round((moment(day, o.min, o.zone) - d.start) / HOUR), 0, d.n - 1); let wet = 0, warm = -99; for (let i = Math.max(0, i0); i < Math.min(d.n, i0 + 24); i++) { wet += d.rain[i] || 0; if (d.t[i] !== null && d.t[i] > warm) warm = d.t[i]; } return { y: day.slice(0, 4), wet, warm, cover: total(d, at) }; });
+    const rain = rows.filter(r => r.wet >= 1).length, blue = rows.filter(r => r.cover < .3).length, grey = rows.filter(r => r.cover > .7).length, sorted = [...rows].sort((a, b) => a.warm - b.warm), cold = sorted[0], hot = sorted.at(-1), of = (n, t) => n === 0 ? `never ${t}` : n === rows.length ? `always ${t}` : `${t} ${n} ${n === 1 ? 'time' : 'times'}`;
+    return `${rows.length} years. At ${clock(o.min)} the sky was ${of(blue, 'mostly clear')} and ${of(grey, 'mostly covered')}, and ${rain ? `it rained on ${rain} of these days` : 'it never rained'}. The warmest was ${hot.y}, up to ${degrees(hot.warm)}; the coldest ${cold.y}, never above ${degrees(cold.warm)}.`;
+  }
+  rollBtn.onclick = roll; haltBtn.onclick = () => stopped?.abort();
+  // until then, a film that was developed beforehand
+  { const { from, to, said, ...o } = EXAMPLE, n = inside(), years = Array.from({ length: to - from + 1 }, (_, i) => from + i), sheet = new Image(); for (let i = 0; i < years.length; i += n) { const strip = make('div', { className: 'strip' }); strip.style.setProperty('--in', n); for (const y of years.slice(i, i + n)) { const k = y - from, f = make('span', { className: 'frame' }), b = make('button', { type: 'button' }, f, make('b', { textContent: y })); f.style.backgroundPosition = `${k % 6 * 20}% ${Math.floor(k / 6) / (Math.ceil(years.length / 6) - 1) * 100}%`; b.setAttribute('aria-label', `${o.name}, ${inWords(`${y}-${o.on}`)}`); b.onclick = () => visit({ ...o, on: undefined, day: `${y}-${o.on}` }, ''); strip.append(b); } for (let j = years.slice(i, i + n).length; j < n; j++) strip.append(make('span', { className: 'none' })); film_.append(strip); } says.textContent = said; }
+
+  // ---- take the air apart
+  const AIRS = [
+    [{}, 'As it was', 'Air scatters blue light most. Low light has come through so much air that its blue is gone, and yellow and red are left.'],
+    [{ ozone: 0 }, 'Without ozone', 'Most of the blue high up at dusk is the work of ozone, some 25 kilometres above: it swallows the orange. Without it, twilight would be pale and yellowish.'],
+    [{ haze: 0, dust: 0 }, 'Without haze', 'No water, no dust, no salt: the glow round the Sun shrinks, and the hills stand out clearly to the very end.'],
+    [{ air: 0, ozone: 0, haze: 0, dust: 0, low: 0, mid: 0, high: 0, fog: 0, rain: 0, lamps: 0 }, 'Without any air', 'No dusk at all. The Sun is down, so it is night, and the stars stood there all day long. This is the sky over the Moon.'],
+  ];
+  AIRS.forEach(([, name, text], i) => $('#four').append(make('li', {}, make('img', { src: `shots/air-${i}.webp`, width: 480, height: 457, alt: `The sky at dusk, ${name.toLowerCase()}`, loading: 'lazy' }), make('h3', { textContent: name }), make('p', { textContent: text }))));
+  /** the same moment four times */
+  async function apart(o, w = 480) { const scenes = AIRS.map(([less]) => ({ ...skyOf(o), ...less })); return darkroom(async () => { const out = []; await landFit(o, w, Math.round(w / 1.05)); for (const scene of scenes) { cam.moment(scene, 1e3); out.push(await cam.shoot({ az: o.az, el: o.el, mm: lensFor(o.mm, 1.05) }, { ...PLAIN, shape: 1.05 }, w, { passes: V.slow ? 3 : 32, scale: V.slow ? .2 : .6 })); } return out; }); }
+  $('#mine').onclick = async e => { const b = e.currentTarget; b.disabled = true; stopRun(); while (waiting()) await pause(60); try { const o = { ...setting(), d: S.d, land: S.land }, pics = await apart(o); all('#four li').forEach((li, i) => { const c = make('canvas', { width: pics[i].w, height: pics[i].h }); c.getContext('2d').putImageData(new ImageData(pics[i].px, pics[i].w, pics[i].h), 0, 0); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Your sky, ${AIRS[i][1].toLowerCase()}`); li.firstChild.replaceWith(c); }); $('#whose').textContent = `${o.name}, ${inWords(o.day)}, ${clock(o.min)}`; } finally { b.disabled = false; } };
+
+  // ---- the check: what an observer saw against what the record says
+  const C = 58, L = 40, T = 8, W = L + 9 * C + 4, H = T + 9 * C + 30, NS = 'http://www.w3.org/2000/svg', X = v => L + (v + .5) * C, Y = v => T + (8.5 - v) * C, el = (t, a, ...k) => { const e = document.createElementNS(NS, t); for (const [n, v] of Object.entries(a)) e.setAttribute(n, v); e.append(...k); return e; };
+  // both in eighths; the hours that share a square lie in it like seeds in a sunflower
+  const heap = {}, dots = CHECK.map(([place, when, okta, era, lat, lon, zone]) => { const eighth = Math.round(era / 12.5), k = okta + ' ' + eighth, i = heap[k] = (heap[k] ?? -1) + 1, r = i && 3.9 * Math.sqrt(i) + 2.7, a = i * 2.39996; return { place, when, okta, era, lat, lon, zone, x: X(okta) + r * Math.cos(a), y: Y(eighth) + r * Math.sin(a), near: Math.abs(okta - eighth) <= 2 }; });
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, tabindex: 0, role: 'application', 'aria-label': 'Eighths of cloud seen by an observer, against eighths of cloud in the record, for 282 hours. The arrow keys go from dot to dot, Enter opens that sky.' });
+  svg.append(el('path', { d: `M${L},${Y(-.5)}` + Array.from({ length: 9 }, (_, i) => `V${Y(Math.min(8, i + 2) + .5)}H${X(i + .5)}`).join('') + Array.from({ length: 9 }, (_, i) => `V${Y(Math.max(0, 8 - i - 2) - .5)}H${X(8 - i - .5)}`).join('') + 'Z', fill: '#fff', opacity: .16 }));
+  for (let k = 0; k <= 8; k++) svg.append(el('text', { x: L - 12, y: Y(k) + 5, 'text-anchor': 'end' }, String(k)), el('text', { x: X(k), y: T + 9 * C + 22, 'text-anchor': 'middle' }, String(k)));
+  for (const d of dots) svg.append(el('circle', { cx: d.x, cy: d.y, r: 3.6, fill: d.near ? '#fff' : '#161616' })); const halo = el('circle', { r: 8, fill: 'none', stroke: '#ffd83a', 'stroke-width': 3, visibility: 'hidden' }); svg.append(halo); $('#plot').append(make('p', { textContent: 'Eighths of the sky covered, in the record' }), svg, make('p', { className: 'foot', textContent: 'Eighths of the sky covered, seen by an observer' }));
+  let chosen = -1; const hour_ = d => { const ms = Date.parse(d.when + ':00Z'), l = new Date(ms + ahead(d.zone, ms)); return { day: l.toISOString().slice(0, 10), min: l.getUTCHours() * 60 + l.getUTCMinutes() }; };
+  const pick = i => { if (i === chosen) return; chosen = i; const d = dots[i], h = hour_(d); halo.setAttribute('cx', d.x); halo.setAttribute('cy', d.y); halo.setAttribute('visibility', 'visible'); $('#dot').textContent = `${d.place}, ${inWords(h.day)}, ${clock(h.min)}: the observer saw ${d.okta === 0 ? 'no cloud' : d.okta === 8 ? 'the whole sky covered' : `${d.okta} ${d.okta === 1 ? 'eighth' : 'eighths'} covered`}, the record has ${d.era}%.${cam ? ' Choose the dot to open that sky.' : ''}`; };
+  const nearest = e => { const b = svg.getBoundingClientRect(), k = W / b.width, x = (e.clientX - b.left) * k, v = (e.clientY - b.top) * k; let best = -1, far = 26 ** 2; dots.forEach((d, i) => { const q = (d.x - x) ** 2 + (d.y - v) ** 2; if (q < far) { far = q; best = i; } }); return best; };
+  const open_ = i => { const d = dots[i], h = hour_(d), at = Astro.at(moment(h.day, h.min, d.zone), d.lat, d.lon), day = at.sun.up > -2; visit({ name: d.place, lat: d.lat, lon: d.lon, zone: d.zone, ...h, az: Math.round(mod((day ? at.sun.az : 180) + 60, 360)), el: 22, mm: 20 }, `An observer saw ${d.okta} eighths of cloud. The record has ${d.era}%.`); };
+  svg.addEventListener('pointermove', e => { const i = nearest(e); if (i >= 0) pick(i); }); svg.addEventListener('click', e => { const i = nearest(e), was = chosen; if (i < 0) return; if (e.pointerType === 'touch' && i !== was) return pick(i); pick(i); if (cam) open_(i); }); svg.addEventListener('keydown', e => { const s = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (s) { e.preventDefault(); pick(mod(chosen + s, dots.length)); } else if (e.key === 'Enter' && chosen >= 0 && cam) { e.preventDefault(); open_(chosen); } });
+
+  // ---- a colour chart, as in every test picture
+  const PATCHES = ['735244', 'c29682', '627a9d', '576c43', '8580b1', '67bdaa', 'd67e2c', '505ba6', 'c15a63', '5e3c6c', '9dbc40', 'e0a32e', '383d96', '469449', 'af363c', 'e7c71f', 'bb5695', '0885a1', 'f3f3f2', 'c8c8c8', 'a0a0a0', '7a7a79', '555555', '343434']; for (const p of PATCHES) { const i = make('i'); i.style.background = '#' + p; $('#chart')?.append(i); }
+  Object.assign(PEEK, { roll, apart, visit, dots, sums, get years() { return store; } });
+}
+begin();
