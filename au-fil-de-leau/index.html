@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Au fil de l’eau : un bateau de papier descend jusqu’à la mer</title>
+<meta name="description" content="Pliez un bateau de papier et posez-le sur la rivière la plus proche. Il descend jusqu’à la mer en temps réel, à la vitesse du courant d’aujourd’hui, à travers des paysages de papier découpé tirés de la vraie carte de France.">
+<meta property="og:title" content="Au fil de l’eau">
+<meta property="og:description" content="Pliez un bateau de papier, posez-le sur la rivière la plus proche : il descend jusqu’à la mer en temps réel, à la vitesse du courant d’aujourd’hui.">
+<meta property="og:image" content="https://hanscanonico.github.io/websites/gallery/shots/au-fil-de-leau.webp">
+<meta name="theme-color" content="#f5c83b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f5c83b'/%3E%3Cpath d='M9 17 16 7l7 10-7 3z' fill='%23fff'/%3E%3Cpath d='M2 12l6 13h16l6-13-9 5-5 4-5-4z' fill='%23d8391f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="canonical" href="https://sites.vantage-ledger.com/au-fil-de-leau/">
+<script defer src="../gallery/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#journal">Aller au journal de bord</a>
+<main>
+<section class="front" aria-labelledby="title">
+  <header>
+    <h1 id="title">Au fil de l’eau</h1>
+    <div class="intro">
+      <p>Un bateau de papier descend sa rivière jusqu’à la mer, à la vitesse où l’eau coule aujourd’hui. Il lui faut des jours, parfois des semaines. Pliez le vôtre et posez-le sur l’eau la plus proche de chez vous.</p>
+      <p class="acts"><button class="go" id="fold" type="button">Plier un bateau</button><a class="plain" href="#carte">Choisir sur la carte</a></p>
+    </div>
+  </header>
+  <div class="theatre" id="theatre">
+    <canvas id="scene" role="img" aria-label="La rivière vue depuis derrière le bateau, en papier découpé : les deux rives, les arbres, les maisons et les ponts comme ils sont à cet endroit."></canvas>
+    <div class="curtain down" id="curtain" aria-hidden="true"><p id="curtainSay">Le rideau se lève…</p></div>
+    <svg class="plate" id="plate" aria-hidden="true"></svg>
+    <p class="tag" id="tag" hidden><span id="tagTime"></span><span id="tagSky"></span></p>
+  </div>
+  <div class="about">
+    <div class="tell">
+      <h2 id="name" tabindex="-1">Un bateau arrive…</h2>
+      <p id="state">On demande des nouvelles de la rivière.</p>
+      <p id="since" hidden></p>
+    </div>
+    <p class="acts"><button class="plain" id="play" type="button" disabled>Voir tout le voyage</button><button class="plain" id="live" type="button" hidden>Revenir au direct</button><button class="plain" id="share" type="button" hidden>Copier le lien du bateau</button></p>
+  </div>
+  <div class="river">
+    <div id="river" role="slider" tabindex="0" aria-label="Avancer ou reculer le long du voyage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+    <p class="tip" id="riverTip" hidden></p>
+  </div>
+</section>
+
+<section class="log" id="journal" aria-labelledby="logTitle">
+  <svg class="edge" viewBox="0 0 1200 46" preserveAspectRatio="none" aria-hidden="true"><path class="under" d="M0 46V20l70 6 84-13 96 10 102-15 88 12 118-9 92 11 86-13 110 9 98-12 82 14 94-8 80 9V46z"/><path d="M0 46V26l70 6 84-13 96 10 102-15 88 12 118-9 92 11 86-13 110 9 98-12 82 14 94-8 80 9V46z"/></svg>
+  <div class="head"><h2 id="logTitle">Le journal de bord</h2><p>Un volet par jour. Les jours à venir sont calculés avec le courant de maintenant : s’il pleut sur le bassin, le bateau ira plus vite.</p><p class="acts turn"><button class="plain" id="before" type="button">Avant</button><button class="plain" id="after" type="button">Après</button></p></div>
+  <ol class="pages" id="pages" tabindex="0" aria-label="Les jours du voyage"></ol>
+</section>
+
+<section class="chart" id="carte" aria-labelledby="chartTitle">
+  <svg class="edge" viewBox="0 0 1200 46" preserveAspectRatio="none" aria-hidden="true"><path class="under" d="M0 46V18q30 14 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0V46z"/><path d="M0 46V25q30 14 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0V46z"/></svg>
+  <div class="chartGrid">
+    <div class="side">
+      <h2 id="chartTitle">D’où part votre bateau ?</h2>
+      <p>Touchez la carte, ou cherchez une commune. Vous verrez quelle eau passe par là, et par où elle va à la mer.</p>
+      <form id="seekForm" class="seek"><label for="seek">Commune</label><span><input id="seek" type="search" autocomplete="off" maxlength="60" placeholder="Millau"><button class="go small" type="submit">Chercher</button></span></form>
+      <div id="here" class="here" aria-live="polite"></div>
+    </div>
+    <div class="sea"><canvas id="map" role="img" aria-label="Carte des rivières de France, colorées selon leur débit du jour comparé à leur moyenne."></canvas><p class="tip" id="mapTip" hidden></p></div>
+    <div class="side second">
+      <h3>L’eau d’aujourd’hui</h3>
+      <div class="scale" aria-hidden="true"><div id="key"></div><p><span>un quart</span><span>la moyenne</span><span>quatre fois</span></p></div>
+      <p>Chaque rivière prend la couleur de son débit, comparé à sa moyenne sur dix ans : rouille quand elle manque d’eau, bleu foncé quand elle est très haute. <span id="gauges"></span></p>
+    </div>
+    <div class="crew">
+      <h3>Les bateaux</h3>
+      <p id="count"></p>
+      <div id="ownBox" hidden><h4>Les vôtres</h4><ul id="own" class="fleet"></ul></div>
+      <div id="houseBox" hidden><h4>Ceux du site, un nouveau chaque matin</h4><ul id="house" class="fleet"></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="comment" aria-labelledby="howTitle">
+  <svg class="edge" viewBox="0 0 1200 46" preserveAspectRatio="none" aria-hidden="true"><path class="under" d="M0 46V24l40-10 52 12 66-17 60 14 72-9 58 13 80-16 70 12 64-10 76 14 60-11 82 9 68-13 74 12 62-8 70 10 78-12 68 6V46z"/><path d="M0 46V30l40-10 52 12 66-17 60 14 72-9 58 13 80-16 70 12 64-10 76 14 60-11 82 9 68-13 74 12 62-8 70 10 78-12 68 6V46z"/></svg>
+  <h2 id="howTitle">Comment le bateau avance</h2>
+  <div class="cols" id="notes"></div>
+  <footer><p>Un site parmi d’autres : <a href="../index.html">voir la collection</a>. Aucun compte, aucun cookie. Le site compte les visites sans suivre personne.</p></footer>
+</section>
+</main>
+
+<dialog id="shop" aria-labelledby="shopTitle">
+  <div class="bench"><canvas id="table" aria-hidden="true"></canvas></div>
+  <div class="panel">
+    <button class="shut" id="shut" type="button">Fermer</button>
+    <h2 id="shopTitle" tabindex="-1">Choisissez une feuille</h2>
+    <div data-for="paper">
+      <div class="sheets" id="sheets" role="radiogroup" aria-label="Papier"></div>
+      <h3>Dessinez dessus, si vous voulez</h3>
+      <div class="pens" id="pens" role="group" aria-label="Couleur du crayon"></div>
+      <p class="tools"><label>Trait <input id="thick" type="range" min="3" max="40" value="9"></label><button class="plain small" id="undo" type="button">Annuler</button><button class="plain small" id="clear" type="button">Tout effacer</button></p>
+      <p><label class="check"><input id="guide" type="checkbox"> Griser ce que les plis cacheront</label></p>
+      <p class="acts"><button class="go" id="toFold" type="button">Plier cette feuille</button></p>
+    </div>
+    <div data-for="fold" hidden>
+      <p id="foldCount" class="count"></p>
+      <p id="foldSay" class="say" aria-live="polite"></p>
+      <p class="acts"><button class="plain" id="foldOne" type="button">Faire ce pli</button><button class="plain" id="foldAll" type="button">Plier tout seul</button><button class="go" id="toWater" type="button" hidden>Choisir sa rivière</button></p>
+      <p class="acts"><button class="plain small" id="unfold" type="button">Défaire un pli</button><button class="plain small" id="toPaper" type="button">Changer de feuille</button></p>
+    </div>
+    <div data-for="water" hidden>
+      <p class="named"><label for="boatName">Il s’appelle</label><select id="boatName"></select><button class="plain small" id="another" type="button">Un autre nom</button></p>
+      <form id="whereForm" class="seek"><label for="where">Près de quelle commune ?</label><span><input id="where" type="search" autocomplete="off" maxlength="60"><button class="go small" type="submit">Chercher</button></span></form>
+      <p><button class="plain small" id="gps" type="button">Utiliser ma position</button></p>
+      <div id="found" class="here" aria-live="polite"></div>
+      <p class="acts"><button class="go" id="launch" type="button" hidden>Le poser sur l’eau</button></p>
+      <p id="shopSay" role="status"></p>
+      <p class="fine">Le service garde l’heure et l’endroit du départ, le papier et le nom. Le dessin reste dans ce navigateur.</p>
+    </div>
+  </div>
+</dialog>
+<p class="toast" id="toast" role="status"></p>
+
+<script src="fold.js"></script>
+<script src="pull.js"></script>
+<script src="stars.js"></script>
+<script src="route.js"></script>
+<script src="cutouts.js"></script>
+<script src="stage.js"></script>
+<script src="boat.js"></script>
+<script src="words.js"></script>
+<script src="voyage.js"></script>
+<script src="profile.js"></script>
+<script src="carte.js"></script>
+<script src="atlas.js"></script>
+<script src="workshop.js"></script>
+<script src="notes.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

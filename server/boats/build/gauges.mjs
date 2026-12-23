@@ -1,0 +1,9 @@
+// Fetches the register of gauging sites and ten years of monthly mean flows from Hub'Eau, once.   ->  sources/hubeau/{sites,months}.json
+import fs from 'node:fs';
+import path from 'node:path';
+import { SOURCES, say } from './read.mjs';
+const B = 'https://hubeau.eaufrance.fr/api/v2/hydrometrie/', dir = path.join(SOURCES, 'hubeau'), wait = ms => new Promise(r => setTimeout(r, ms)); fs.mkdirSync(dir, { recursive: true });
+async function* pages(url) { while (url) { let d; for (let k = 0; !d; k++) try { const r = await fetch(url.replace('http://', 'https://'), { signal: AbortSignal.timeout(90000) }); if (!r.ok) throw new Error('answer ' + r.status); d = await r.json(); } catch (e) { if (k > 4) throw e; await wait(5000 * (k + 1)); } yield d.data; url = d.next; await wait(300); } }
+if (!fs.existsSync(path.join(dir, 'sites.json'))) { const out = []; for await (const d of pages(B + 'referentiel/sites?size=5000&fields=code_site,libelle_site,longitude_site,latitude_site,surface_bv,libelle_cours_eau')) out.push(...d); fs.writeFileSync(path.join(dir, 'sites.json'), JSON.stringify(out)); say(out.length, 'sites'); }
+if (!fs.existsSync(path.join(dir, 'months.json'))) { // for every site and month of the year: how many monthly means, and their sum in litres a second
+  const S = {}; let n = 0; for await (const d of pages(B + 'obs_elab?grandeur_hydro_elab=QmM&date_debut_obs_elab=2016-01-01&date_fin_obs_elab=2025-12-31&size=20000&fields=code_site,date_obs_elab,resultat_obs_elab')) { for (const o of d) { if (o.resultat_obs_elab === null || !o.code_site) continue; const a = (S[o.code_site] ??= Array.from({ length: 12 }, () => [0, 0]))[+o.date_obs_elab.slice(5, 7) - 1]; a[0]++; a[1] += o.resultat_obs_elab; } n += d.length; say(n, 'monthly means'); } fs.writeFileSync(path.join(dir, 'months.json'), JSON.stringify(S)); }

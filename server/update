@@ -3,22 +3,37 @@
 # GitHub never talks to this computer, which matters for a public repository. `server/update --now` also starts everything.
 set -eu
 cd "$(dirname "$0")/.."
-export KEYS="${KEYS:-$HOME/.config/websites/.cloudflared}" DATA="${DATA:-$HOME/.local/share/websites/ground}" RUN_AS="$(id -u):$(id -g)"
-mkdir -p "$DATA/out"
+export KEYS="${KEYS:-$HOME/.config/websites/.cloudflared}" DATA="${DATA:-$HOME/.local/share/websites/ground}" BOATS="${BOATS:-$HOME/.local/share/websites/boats}" RUN_AS="$(id -u):$(id -g)"
+mkdir -p "$DATA/out" "$BOATS"
 exec 9>"${TMPDIR:-/tmp}/websites-update.lock"
 flock -n 9 || exit 0
 
 git fetch -q origin main
 if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
   git merge -q --ff-only origin/main
+  rm -f .git/failed
   echo "now at $(git log -1 --format='%h %s')"
   exec ./server/update # this file may have changed too, so go on with the new one
 fi
-# what runs is written down only once it is up, so a start that fails is tried again
-[ "${1:-}" = "--now" ] || [ "$(cat .git/running 2>/dev/null)" != "$(git rev-parse HEAD)" ] || exit 0
+# what runs is written down only once it is up, so a start that fails is tried again, twenty minutes later
+if [ "${1:-}" != "--now" ]; then
+  [ "$(cat .git/running 2>/dev/null)" != "$(git rev-parse HEAD)" ] || exit 0
+  [ -z "$(find .git/failed -mmin -20 2>/dev/null)" ] || exit 0
+fi
 
-docker compose -f server/compose.yml up -d --build --remove-orphans --wait --wait-timeout 300
-docker compose -f server/compose.yml exec -T web caddy reload --config /srv/server/Caddyfile 2>&1 | grep -i error || true
-curl -fsS -o /dev/null http://127.0.0.1:8140/up
+compose() { docker compose -f server/compose.yml "$@"; }
+# the pages come first: a service that will not start must not hold them back
+ok=yes
+compose up -d web cloudflared || ok=
+said="$(compose exec -T web caddy reload --config /srv/server/Caddyfile 2>&1)" || { ok=; echo "$said"; }
+compose up -d --build --remove-orphans --wait --wait-timeout 300 || ok=
+curl -fsS -o /dev/null http://127.0.0.1:8140/up || ok=
+if [ -z "$ok" ]; then
+  rm -f .git/running
+  touch .git/failed
+  echo "something did not start"
+  exit 1
+fi
+rm -f .git/failed
 git rev-parse HEAD > .git/running
 echo "serving"

@@ -21,6 +21,11 @@
 		file_server
 	}
 
+	# the paper boats of Au fil de l'eau; the service says itself who may read its answers and for how long
+	handle_path /boats/* {
+		reverse_proxy boats:8080
+	}
+
 	root * /srv
 	encode zstd gzip
 
@@ -34,7 +39,7 @@
 	@pictures path *.webp *.jpg *.png
 	header @pictures Cache-Control "public, max-age=86400"
 	# pages, scripts and styles are checked again at each visit, so a new page never meets an old script
-	@rest not path *.woff2 *.ttf *.webp *.jpg *.png
+	@rest not path *.woff2 *.ttf *.webp *.jpg *.png /boats/*
 	header @rest Cache-Control "private, no-cache"
 
 	file_server {
@@ -42,8 +47,8 @@
 	}
 
 	handle_errors {
-		@ground path /ground/*
-		handle @ground {
+		@data path /ground/* /boats/*
+		handle @data {
 			header Access-Control-Allow-Origin *
 			header Cache-Control no-store
 			respond "not there (yet)" {err.status_code}

@@ -19,6 +19,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: node --test server/ground/test.mjs
+  boats: # the service behind Au fil de l'eau: do all rivers lead to a sea, and do the boats drift as the water does?
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t boats server/boats && docker run --rm -v "$PWD:/repo:ro" boats node --test /repo/server/boats/test.mjs # in the container it runs in at home, with the same Node
   site: # every site and the gallery, each in a job of its own, all at the same time
     needs: list
     runs-on: ubuntu-latest

@@ -57,5 +57,23 @@ services:
       start_interval: 10s
     deploy: { resources: { limits: { memory: 640m } } }
 
+  # for Au fil de l'eau: reads the river gauges twice an hour and lets the paper boats drift
+  boats:
+    build: ./boats
+    restart: unless-stopped
+    logging: *logs
+    user: "${RUN_AS:-1000:1000}"
+    init: true
+    volumes: ["${BOATS:?folder for the paper boats}:/data"]
+    networks: [edge]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+    deploy: { resources: { limits: { memory: 640m } } }
+
 networks:
   edge:

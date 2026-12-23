@@ -1,0 +1,4 @@
+// The official French map projection, Lambert 93: metres on the flat map, and back to degrees.
+const n = .7256077650532670, C = 11754255.426096, xs = 700000, ys = 12655612.049876, e = .0818191910428158, L0 = 3 * Math.PI / 180;
+export const degrees = (x, y) => { const r = Math.hypot(x - xs, y - ys), g = Math.atan((x - xs) / (ys - y)), L = -1 / n * Math.log(Math.abs(r / C)); let p = 2 * Math.atan(Math.exp(L)) - Math.PI / 2; for (let i = 0; i < 6; i++) { const s = e * Math.sin(p); p = 2 * Math.atan(Math.pow((1 + s) / (1 - s), e / 2) * Math.exp(L)) - Math.PI / 2; } return [p * 180 / Math.PI, (g / n + L0) * 180 / Math.PI]; };
+export const metres = (lat, lon) => { const p = lat * Math.PI / 180, s = e * Math.sin(p), L = Math.log(Math.tan(Math.PI / 4 + p / 2) * Math.pow((1 - s) / (1 + s), e / 2)), r = C * Math.exp(-n * L), g = n * (lon * Math.PI / 180 - L0); return [xs + r * Math.sin(g), ys - r * Math.cos(g)]; };

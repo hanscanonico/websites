@@ -1,0 +1,40 @@
+// The packed rivers: how the build writes them (`pack`) and how the server reads them back (`load`). Columns of small numbers, compressed with Brotli.
+import fs from 'node:fs';
+import zlib from 'node:zlib';
+import { neighbours } from './rivers.mjs';
+
+class Out { b = Buffer.allocUnsafe(1 << 16); n = 0; room(k) { if (this.n + k > this.b.length) { const c = Buffer.allocUnsafe(this.b.length * 2); this.b.copy(c, 0, 0, this.n); this.b = c; } } byte(v) { this.room(1); this.b[this.n++] = v; } num(v) { this.room(6); while (v > 127) { this.b[this.n++] = v % 128 | 128; v = Math.floor(v / 128); } this.b[this.n++] = v; } sign(v) { this.num(v < 0 ? -2 * v - 1 : 2 * v); } get bytes() { return this.b.subarray(0, this.n); } }
+class In { constructor(b) { this.b = b; this.n = 0; } byte() { return this.b[this.n++]; } num() { let v = 0, m = 1, c; do { c = this.b[this.n++]; v += (c & 127) * m; m *= 128; } while (c > 127); return v; } sign() { const v = this.num(); return v & 1 ? -(v + 1) / 2 : v / 2; } }
+const UNIT = 10, LOG = 200; // positions in tens of metres; areas and flows in steps of half a per cent
+const text = o => Buffer.from(JSON.stringify(o));
+
+/** R: columns as in rivers.mjs, plus `shape(i)` -> the points of piece i from its start to its end, [x, y, x, y...] in metres */
+export function pack(R, shape, extra) {
+  const c = Object.fromEntries(['stems', 'points', 'bend', 'area', 'flow', 'slope', 'alt', 'names', 'kind', 'deep', 'land', 'lakes', 'banks', 'sides', 'skies', 'sky', 'places', 'shores'].map(k => [k, new Out()])), q = v => Math.round(v / UNIT), X = new Int32Array(R.n), Y = new Int32Array(R.n), line = i => { const l = shape(i), out = []; for (let k = 0; k < l.length; k += 2) out.push(q(l[k]), q(l[k + 1])); return out; };
+  for (let i = 0; i < R.n; i++) { const l = line(i); X[i] = l[0]; Y[i] = l[1]; }
+  for (let a = 0; a < R.n;) { let b = a; while (b + 1 < R.n && R.first[b + 1] === a) b++; const parent = R.next[b]; c.stems.num(b - a + 1); c.stems.num(parent < 0 ? 0 : a - parent); let x, y, name, run = 0; if (parent < 0) { const l = line(b); [x, y] = l.slice(-2); c.stems.num(x); c.stems.num(y); } else { x = X[parent]; y = Y[parent]; }
+    for (let i = b; i >= a; i--) { const l = line(i); let long = 0; c.points.num(l.length / 2 - 1); for (let k = l.length - 4; k >= 0; k -= 2) { c.points.sign(l[k] - x); c.points.sign(l[k + 1] - y); long += Math.hypot(l[k] - x, l[k + 1] - y); x = l[k]; y = l[k + 1]; } long *= UNIT; c.bend.num(long ? Math.max(0, Math.round((R.len[i] / long - 1) * 200)) : Math.round(R.len[i])); }
+    let A = 0, F = 0, H = 0; for (let i = a; i <= b; i++) { const g = Math.round(Math.log(Math.max(R.area[i], .01)) * LOG), f = Math.round(Math.log(Math.max(R.mean[i], 1e-5) / Math.max(R.area[i], .01)) * LOG), h = Math.round(R.alt[i]); c.area.sign(g - A); c.flow.sign(f - F); c.alt.sign(h - H); A = g; F = f; H = h; c.slope.byte(Math.max(0, Math.min(255, Math.round((Math.log(R.slope[i]) + 11) * 28)))); c.kind.byte(R.kind[i]); c.deep.byte(R.deep[i]); c.land.byte(R.land[i]); if (R.name[i] !== name) { if (run) c.names.num(run); c.names.num(name = R.name[i]); run = 0; } run++; } c.names.num(run); a = b + 1; }
+  let last = 0; for (let i = 0; i < R.n; i++) if (R.lake[i] >= 0) { c.lakes.num(i - last); c.lakes.num(R.lake[i]); last = i; }
+  for (let i = 0; i < R.n; i++) { c.banks.num(R.banks.first[i + 1] - R.banks.first[i]); c.skies.num(R.banks.firstSky[i + 1] - R.banks.firstSky[i]); } for (let k = 0; k < 5; k++) for (let s = k; s < R.banks.side.length; s += 5) c.sides.byte(R.banks.side[s]); for (const v of R.banks.sky) c.sky.byte(v);
+  last = 0; for (const [i, u, kind, left, d, w, name, id] of extra.places) { c.places.num(i - last); last = i; c.places.byte(u); c.places.byte(kind * 2 + left); c.places.byte(d); c.places.byte(w); c.places.num(name); c.places.num(id); }
+  for (const l of extra.shores) { c.shores.num(l.length / 2); let x = 0, y = 0; for (let k = 0; k < l.length; k += 2) { const u = q(l[k]), v = q(l[k + 1]); c.shores.sign(u - x); c.shores.sign(v - y); x = u; y = v; } }
+  const { places, shores, ...rest } = extra, parts = [['info', text({ ...rest, n: R.n, places: places.length })], ...Object.entries(c).map(([k, o]) => [k, o.bytes])], head = text(parts.map(([k, b]) => [k, b.length])), size = Buffer.alloc(4); size.writeUInt32LE(head.length); return { raw: Buffer.concat([size, head, ...parts.map(p => p[1])]), parts: parts.map(([k, b]) => [k, b.length]) };
+}
+
+export function load(file) {
+  const b = zlib.brotliDecompressSync(fs.readFileSync(file)), size = b.readUInt32LE(0), c = {}; let at = 4 + size; for (const [k, len] of JSON.parse(b.subarray(4, at))) { c[k] = new In(b.subarray(at, at + len)); at += len; }
+  const info = JSON.parse(c.info.b), n = info.n, i32 = () => new Int32Array(n), f32 = () => new Float32Array(n), R = { n, first: i32(), next: i32(), x: i32(), y: i32(), len: f32(), area: f32(), mean: f32(), slope: f32(), alt: f32(), deep: c.deep.b, kind: c.kind.b, land: c.land.b, name: i32(), lake: i32().fill(-1), start: new Uint32Array(n + 1), info };
+  let P = new Int32Array(1 << 22), m = 0; // points of piece i: from start[i], stored from its end up to its start, the end itself included
+  const add = (x, y) => { if (m + 2 > P.length) { const q = new Int32Array(P.length * 2); q.set(P); P = q; } P[m++] = x; P[m++] = y; }, begin = i32(), end = i32();
+  for (let a = 0; a < n;) { const count = c.stems.num(), up = c.stems.num(), parent = up ? a - up : -1, z = a + count - 1; let x, y; if (parent < 0) { x = c.stems.num() * UNIT; y = c.stems.num() * UNIT; } else { x = R.x[parent]; y = R.y[parent]; }
+    for (let i = z; i >= a; i--) { R.first[i] = a; R.next[i] = i === z ? parent : i + 1; let long = 0; begin[i] = m; add(x, y); for (let k = c.points.num(); k > 0; k--) { const u = x + c.points.sign() * UNIT, v = y + c.points.sign() * UNIT; long += Math.hypot(u - x, v - y); add(x = u, y = v); } end[i] = m; R.x[i] = x; R.y[i] = y; const bend = c.bend.num(); R.len[i] = long ? long * (1 + bend / 200) : bend; }
+    let A = 0, F = 0, H = 0, run = 0, name = 0; for (let i = a; i <= z; i++) { A += c.area.sign(); F += c.flow.sign(); H += c.alt.sign(); R.area[i] = Math.exp(A / LOG); R.mean[i] = R.area[i] * Math.exp(F / LOG); R.alt[i] = H; R.slope[i] = Math.exp(c.slope.byte() / 28 - 11); if (!run) { name = c.names.num(); run = c.names.num(); } R.name[i] = name; run--; } a = z + 1; }
+  /** the points of piece i from its start to its end */
+  R.shape = i => { const l = []; for (let k = end[i] - 2; k >= begin[i]; k -= 2) l.push(P[k], P[k + 1]); return l; };
+  for (let last = 0; c.lakes.n < c.lakes.b.length;) { last += c.lakes.num(); R.lake[last] = c.lakes.num(); }
+  const first = new Uint32Array(n + 1), firstSky = new Uint32Array(n + 1); for (let i = 0; i < n; i++) { first[i + 1] = first[i] + c.banks.num(); firstSky[i + 1] = firstSky[i] + c.skies.num(); } const m5 = first[n], side = new Uint8Array(m5 * 5); for (let k = 0, s = 0; k < 5; k++) for (let j = 0; j < m5; j++) side[j * 5 + k] = c.sides.b[s++]; R.banks = { first, side, firstSky, sky: c.sky.b };
+  R.placeAt = new Uint32Array(n + 1); R.places = []; for (let k = 0, last = 0; k < info.places; k++) { last += c.places.num(); const u = c.places.byte() / 255, s = c.places.byte(); R.places.push({ i: last, u, kind: info.kinds[s >> 1], left: !!(s & 1), d: c.places.byte() * 10, w: c.places.byte(), name: info.placeNames[c.places.num()], id: c.places.num() }); R.placeAt[last + 1]++; } for (let i = 0; i < n; i++) R.placeAt[i + 1] += R.placeAt[i];
+  R.shores = []; while (c.shores.n < c.shores.b.length) { const l = [], b = [1e9, 1e9, -1e9, -1e9]; let x = 0, y = 0; for (let k = c.shores.num(); k > 0; k--) { l.push(x += c.shores.sign() * UNIT, y += c.shores.sign() * UNIT); b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); } R.shores.push({ l, box: b }); }
+  R.gauges = info.gauges.map(([code, name, at, x, y, mean, wild]) => ({ code, name, at, x, y, mean, wild: !!wild, size: R.area[at] })); R.near = neighbours(R, R.gauges); return R;
+}

@@ -25,6 +25,7 @@ The brief: keep making websites, on any topic, with whatever it takes, until tol
 | is-the-king-taken | Scandinavian textile: moss green, twinflower pink, lichen, lingon red, cloudberry; flat two-tone men with shadows that turn with the sun; hero split between a question and a board running off the edge | Grenze Gotisch + Grenze | board game with its own learned program (C for the experiment, the same integers in JavaScript, in a worker); time of day passes with every move; 32,000 games as rows of tiny men; board and men to print |
 | wet-into-wet | white watercolour paper with a real grain; every colour on the page is paint, everything you press is drawn in blue-black ink outline; indigo wash as the last section | Sansita Swashed + Laila | WebGL 2 water simulation you paint on (mix, lean, dry, lift, mask); six pictures that paint themselves; a chart of eight paints over each other |
 | solid-ground | the official colours of the geological ages on a pale grey ground, pins and lines in black and white, one yellow for everything you press; the page is a stack of rock layers whose edges are real seismograms; the title’s letters stand on eleven stations | Geologica (its sharpness axis follows the shaking) | live: a recorder on the server listens to 877 seismometers; WebGL 2 globe with pins; replay of ten great earthquakes and of any moment since the recording began; when the waves passed under your town; record section |
+| au-fil-de-leau (French) | a tunnel book: flat cut paper, one plane behind the other, in a card frame on egg-yolk yellow; sections in pink, sea blue and leaf green with torn or scalloped edges; buttons cut slightly askew; a candle in the boat at night | Londrina Solid + Overlock | live: a service on the server moves paper boats down every river of France at the speed of today’s water, for days; a sheet you draw on and fold in nine steps; valley drawn from the real land cover, towns, bridges, Sun, stars and weather; a logbook folded like a concertina; map coloured by today’s flow |
 
 Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 
@@ -88,6 +89,15 @@ Gallery page: Host Grotesk, one full-width band per site in that site's colours.
 - Everything a program counts belongs in what it hands over to its next start. One forgotten number, and a restart could cost a ten-minute file.
 - Words that a screen reader reads out (`aria-live`) must hold only what changes rarely. A figure that changes several times a second goes next to them, outside.
 - Full-page pictures of a tall page with WebGL fail: photograph it screen by screen.
+- Before writing how good a calculation is, hide each measurement and work it out from the others. My first figures were far too kind. A dated event outside the data (the Rhine in 1986) is worth more still.
+- When one measurement speaks for its neighbours, ask what a strange one does to them. A gauge taken for another river gave brooks 800 m³/s; nobody would have seen it in a table, but on a map they were fat lines where no big river is.
+- A scene that follows the clock has to be looked at at every hour and in every weather. By night the boat could hardly be seen, and it needed a light of its own.
+- A page test can run the real service in the same process, with a clock that can be put forward: the next day comes in a millisecond. Nothing has to be imitated then except the measurements.
+- Words about the present must come from the data, not from the last picture drawn: after changing boats the page spoke of a blue sky at two in the morning.
+- Long work on data goes in steps that each leave a file, so a mistake in the last one costs a minute. Read the packed file back and compare it with what went in.
+- A shortcut in the data comes back where nobody looks. Lakes were only sought inside France, so boats crossed Lake Geneva at the speed of a river. Follow the longest and the oddest cases to the end, by name.
+- Rules for words have to be tried on every name in the data, not on ten good examples. Which French article goes with a river, a lake or a castle took word lists, and the wrong ones only showed when all of them were printed.
+- When several scripts share one page, a new name at the top of one can stop another. Load them together after every change.
 
 ## Backlog (strongest first)
 
@@ -96,7 +106,6 @@ Gallery page: Host Grotesk, one full-width band per site in that site's colours.
   - Seven in the morning: always a radio station where it is 7 a.m., all the way round the Earth.
   - Actual size: works of art at their true size on your screen, next to each other.
   - Between the tides: when the beach is there, and what lives at each height.
-  - The rivers of France, live (French, Hub’Eau): every gauge, and the flood waves walking down to the sea.
   - That day: the weather of any day since 1940, anywhere, told as a story.
   - Flip the Earth: the same satellite picture with south at the top, day after day.
   - A year of public holidays: somewhere it is nearly always a holiday; find the shortest route that never works.

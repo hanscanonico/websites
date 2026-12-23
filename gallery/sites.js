@@ -1,5 +1,8 @@
 /* Newest first. b and i are the band's background and ink, taken from the site itself. */
 const SITES = [
+  { slug: 'au-fil-de-leau', title: 'Au fil de l’eau', date: '2026-12-23', b: '#f5c83b', i: '#17304a', w: 1600, h: 1000,
+    text: 'Fold a paper boat and put it on the river nearest you, anywhere in mainland France. It really drifts to the sea, over days or weeks, as fast as the rivers are running today and past the towns, forests and bridges that stand on their banks. In French.',
+    alt: 'A red paper boat on waves of cut paper, between the church of Creissels and the houses of Millau, with a white cable-stayed viaduct across the sky' },
   { slug: 'solid-ground', title: 'Solid ground', date: '2026-12-22', b: '#ffe619', i: '#14203a', w: 1600, h: 1000,
     text: 'The whole Earth as it is moving right now. More than 800 seismometers are pins on a globe, and each rises and sinks with the ground it stands on. After a big earthquake, watch the waves cross the planet and see when they pass under you.',
     alt: 'A globe in the bright colours of a geological map, stuck with hundreds of pins. White rings spread over it from a star off Japan, and the letters of Solid ground are thrown out of line' },
