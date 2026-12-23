@@ -3,9 +3,9 @@
 {
   const { hostname, origin, pathname } = location, home = ['sites.vantage-ledger.com', 'hanscanonico.github.io'].includes(hostname);
   const quiet = !home || navigator.webdriver || navigator.doNotTrack === '1' || navigator.globalPrivacyControl;
-  const from = (() => { try { return new URL(document.referrer).hostname; } catch { return '$direct'; } })();
+  const [before, from] = (() => { try { const u = new URL(document.referrer); return [u.origin + u.pathname, u.hostname]; } catch { return ['$direct', '$direct']; } })(); // without what follows a ?, which may hold something typed
   const about = {
-    $current_url: origin + pathname, $host: hostname, $pathname: pathname, $referrer: document.referrer || '$direct', $referring_domain: from,
+    $current_url: origin + pathname, $host: hostname, $pathname: pathname, $referrer: before, $referring_domain: from,
     $device_type: matchMedia('(pointer: coarse)').matches ? (Math.min(screen.width, screen.height) < 600 ? 'Mobile' : 'Tablet') : 'Desktop', $browser_language: navigator.language, $viewport_width: innerWidth, $viewport_height: innerHeight,
     $raw_user_agent: navigator.userAgent, $cookieless_mode: true, $process_person_profile: false, $device_id: null, $lib: 'count.js',
   };

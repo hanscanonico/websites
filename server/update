@@ -4,6 +4,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 export KEYS="${KEYS:-$HOME/.config/websites/.cloudflared}" DATA="${DATA:-$HOME/.local/share/websites/ground}" BOATS="${BOATS:-$HOME/.local/share/websites/boats}" RADIO="${RADIO:-$HOME/.local/share/websites/radio}" RUN_AS="$(id -u):$(id -g)"
+export TUNNEL_SUM="$(cksum < server/tunnel.yml | tr ' ' -)" # the tunnel only reads its file when it starts, so a new file makes it a new container
 export BUILDX_NO_DEFAULT_ATTESTATIONS=1 # with them, every build is a new image, and the recorder would be restarted for nothing
 mkdir -p "$DATA/out" "$BOATS" "$RADIO"
 exec 9>"${TMPDIR:-/tmp}/websites-update.lock"
