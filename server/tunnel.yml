@@ -7,4 +7,6 @@ ingress:
     service: http://neans:8080
   - hostname: papillon.vantage-ledger.com # the same, for the repository hanscanonico/papillon
     service: http://papillon:8080
+  - hostname: soleil.vantage-ledger.com # the same again, for a repository of its own
+    service: http://soleil:8080
   - service: http_status:404
