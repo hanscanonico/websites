@@ -1,0 +1,126 @@
+/* A radio on a shelf, and the wall below it. Everything takes its colours from the decade the needle stands in. */
+:root { --wall: #1f5364; --ink: #f7f4ea; --hue: #ffa874; --face: 'digits-60'; --em: 2.24; --key: #2a2c2d; --first: #fff; --side: clamp(18px, 5vw, 72px); }
+* { box-sizing: border-box; }
+html { background: var(--wall); color: var(--ink); transition: background-color .7s, color .7s; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 1.0625rem/1.5 'Radio Canada', system-ui, sans-serif; }
+h1, h2, h3, p, ul { margin: 0; }
+h2 { font: 600 clamp(1.5rem, 1.1rem + 1.5vw, 2.25rem)/1.12 'Radio Canada', system-ui, sans-serif; font-stretch: 85%; letter-spacing: -.012em; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--hue); text-decoration-thickness: 2px; text-underline-offset: .16em; }
+a:hover { text-decoration-thickness: 3px; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 9; padding: 10px 16px; background: #fff; color: #111; }
+.skip:focus { top: 12px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+#wall:focus { outline: 0; }
+
+/* the picture and what is drawn over it; the places come from the model of the radio (skins.js) */
+.room { position: relative; aspect-ratio: 2400 / 900; overflow: hidden; background: var(--wall); user-select: none; -webkit-user-select: none; }
+.room img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.room img.old { z-index: 1; transition: opacity .55s; pointer-events: none; }
+.room img.old.gone { opacity: 0; }
+.room > canvas, .knob, .keys { position: absolute; z-index: 2; }
+#dial { cursor: ew-resize; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+#dial:focus-visible { outline-offset: 5px; outline-color: #fff; box-shadow: 0 0 0 9px rgba(0, 0, 0, .55); }
+.knob { border-radius: 50%; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.knob:active { cursor: grabbing; }
+.knob:focus-visible { outline-color: #fff; box-shadow: 0 0 0 6px rgba(0, 0, 0, .55); }
+.knob i { position: absolute; left: 50%; bottom: 50%; width: 0; height: 50%; transform-origin: 50% 100%; }
+.knob i::after { content: ''; position: absolute; left: 0; top: calc((1 - var(--to)) * 100%); height: calc((var(--to) - var(--from)) * 100%); width: var(--wide); margin-left: calc(var(--wide) / -2); border-radius: 99px; background: var(--mark); }
+.knob[aria-disabled=true] { cursor: default; }
+.keys { display: flex; }
+.keys button { flex: 1; min-width: 0; margin: 0; padding: 0 3px; border: 0; background: none; color: var(--key); font: 600 clamp(.72rem, .98vw, 1.2rem)/1.08 'Radio Canada', system-ui, sans-serif; font-stretch: 75%; cursor: pointer; border-radius: var(--corner); -webkit-tap-highlight-color: transparent; }
+.keys button:first-child { color: var(--first); }
+.keys button span { display: block; }
+.keys button:hover { background: rgba(128, 128, 128, .13); }
+.keys button:active, .keys button[aria-pressed=true] { box-shadow: inset 0 .22vw .55vw rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(0, 0, 0, .22); background: rgba(0, 0, 0, .14); }
+.keys button:active span, .keys button[aria-pressed=true] span { transform: translateY(1px); }
+.keys button { position: relative; }
+.keys button[aria-pressed=true]::after { content: ''; position: absolute; left: 34%; right: 34%; bottom: 9%; height: max(2px, .24vw); border-radius: 3px; background: var(--lamp); }
+.keys button:first-child[aria-pressed=true]::after { background: var(--lamp1); }
+.keys button:focus-visible { outline: 3px solid #fff; outline-offset: -1px; box-shadow: 0 0 0 5px #000; z-index: 1; }
+
+/* what is playing */
+.top { position: relative; }
+.card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px clamp(24px, 4vw, 64px); align-items: start; padding: clamp(22px, 3.2vw, 46px) var(--side) 0; background: linear-gradient(rgba(0, 0, 0, .3), rgba(0, 0, 0, 0) 64px); }
+.year { width: var(--broad); font: 600 calc(var(--broad) / var(--em))/.86 var(--face), 'Radio Canada', sans-serif; color: var(--hue); white-space: nowrap; transition: color .7s; --broad: clamp(230px, 27vw, 430px); }
+.song { font: 600 clamp(1.8rem, 1.05rem + 2.5vw, 3.3rem)/1.04 'Radio Canada', system-ui, sans-serif; font-stretch: 78%; letter-spacing: -.012em; max-width: 24em; text-wrap: balance; overflow-wrap: anywhere; }
+.who { margin-top: .3em; font-size: clamp(1.15rem, 1rem + .7vw, 1.6rem); line-height: 1.3; max-width: 42em; }
+.where { margin-top: .5em; max-width: 44em; }
+.do { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 18px; }
+.go, .also p button { font: 600 1.0625rem/1.2 'Radio Canada', system-ui, sans-serif; min-height: 48px; padding: 11px 22px; border: 0; border-radius: 8px; background: var(--ink); color: var(--wall); cursor: pointer; transition: background-color .7s, color .7s; }
+.go:hover, .also p button:hover { background: var(--hue); }
+.tick { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.tick input { width: 22px; height: 22px; margin: 0; accent-color: var(--hue); }
+[hidden] { display: none !important; }
+
+.wall { padding: 0 var(--side) 64px; }
+.also { padding-top: clamp(34px, 4.5vw, 60px); }
+.also ul { list-style: none; padding: 0; margin: 14px -12px 0; columns: 3 300px; column-gap: 20px; }
+.also li { break-inside: avoid; }
+.also li button { display: block; width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; line-height: 1.32; text-align: left; cursor: pointer; }
+.also li button:hover { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.also li b { font-weight: 600; }
+.also li span { display: block; font-size: .94rem; }
+.also li button[aria-current=true] { background: var(--ink); color: var(--wall); }
+.also p { margin-top: 14px; }
+footer { padding: 26px var(--side) 40px; }
+
+@media (max-aspect-ratio: 1/1) {
+  .room { aspect-ratio: 1190 / 1360; }
+  .card { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+  .year { --broad: min(62vw, 340px); }
+  .keys button { font-size: clamp(.75rem, 3.45vw, 1.6rem); padding-bottom: 5px; }
+  .keys button[aria-pressed=true]::after { height: max(3px, .7vw); bottom: 8%; }
+  .keys button:active, .keys button[aria-pressed=true] { box-shadow: inset 0 3px 8px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(0, 0, 0, .22); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+.wall section { padding-top: clamp(48px, 6.5vw, 92px); }
+.wall section.also { padding-top: clamp(30px, 4vw, 54px); }
+.lead { margin-top: .6em; max-width: 42em; font-size: clamp(1.0625rem, 1rem + .3vw, 1.2rem); }
+.bricks { position: relative; margin-top: 26px; }
+.bricks canvas { display: block; width: 100%; cursor: pointer; touch-action: manipulation; }
+.tip { position: absolute; z-index: 3; max-width: min(320px, 90%); padding: 9px 13px; border-radius: 8px; background: var(--ink); color: var(--wall); font-size: 1rem; line-height: 1.3; pointer-events: none; }
+.tip span { display: block; font-size: .94rem; }
+.pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px clamp(28px, 5vw, 80px); align-items: start; }
+.wish label { display: block; font-weight: 600; margin-bottom: 6px; }
+.wish input { width: 100%; min-height: 56px; padding: 10px 16px; border: 2px solid var(--ink); border-radius: 8px; background: none; color: inherit; font: 500 1.25rem/1.3 'Radio Canada', system-ui, sans-serif; }
+.wish input::placeholder { color: var(--ink); opacity: .62; }
+.wish input::-webkit-search-cancel-button { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; cursor: pointer; background: var(--ink); --x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 4l12 12M16 4L4 16' stroke='%23000' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; -webkit-mask: var(--x); mask: var(--x); }
+.wish ul { list-style: none; padding: 0; }
+.wish li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 0; }
+.wish li span { display: block; font-size: .94rem; }
+.wish .go, .patient .go { flex: none; min-height: 44px; padding: 8px 16px; font-size: 1rem; }
+.patient { margin-top: 14px; font-size: 1.2rem; }
+.never { list-style: none; padding: 0; margin: 24px 0 0; }
+.never li { display: grid; grid-template-columns: 11.5em minmax(0, 1fr) 13em; gap: 18px; align-items: end; padding: 7px 0; }
+.never b { font-weight: 600; font-size: 1.12rem; line-height: 1.2; }
+.never svg { display: block; width: 100%; height: 36px; }
+.never .on { fill: var(--ink); } .never .n { fill: var(--hue); } .never .gap { fill: var(--wall); transition: fill .7s; }
+.never span { font-size: .97rem; line-height: 1.25; }
+.never .scale { display: flex; justify-content: space-between; margin: 0 calc(13em + 18px) 0 calc(11.5em + 18px); padding-top: 0; }
+.lands { position: relative; margin-top: 26px; }
+.lands button { min-height: 34px; padding: 4px 8px 4px 14px; border: 0; border-radius: 6px; background: none; color: inherit; font: 500 1.03rem/1.2 'Radio Canada', system-ui, sans-serif; text-align: left; cursor: pointer; white-space: nowrap; }
+.lands:not(.tall) button { position: absolute; }
+.lands:not(.tall) button::before { content: ''; position: absolute; left: 1px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--hue); }
+.lands button.left { padding: 4px 14px 4px 8px; text-align: right; } .lands button.left::before { left: auto !important; right: 1px; }
+.lands button:disabled { cursor: default; } .none { margin: 14px 0 0; } .none:empty { margin: 0; }
+.lands button:enabled:hover { background: color-mix(in srgb, var(--ink) 16%, transparent); }
+.lands > span { position: absolute; bottom: 0; top: 0; padding-left: 6px; border-left: 1px solid color-mix(in srgb, var(--ink) 34%, transparent); display: flex; align-items: flex-end; font-weight: 600; font-stretch: 80%; }
+.lands dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; }
+.lands dt { padding-top: 9px; font-weight: 600; color: var(--hue); }
+.lands dd { margin: 0; } .lands.tall button { min-height: 44px; padding: 8px 10px 8px 6px; }
+.xmas { margin-top: 22px; }
+.xmas svg { display: block; width: 100%; height: auto; }
+.xmas text { fill: var(--ink); font: 500 15px 'Radio Canada', sans-serif; } .xmas .grid { stroke: color-mix(in srgb, var(--ink) 26%, transparent); } .xmas .base { stroke: var(--ink); stroke-width: 1.5; } .xmas .area { fill: color-mix(in srgb, var(--hue) 45%, transparent); } .xmas .line { fill: none; stroke: var(--hue); stroke-width: 3; stroke-linejoin: round; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .never li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 0; } .never svg { grid-column: 1 / -1; grid-row: 2; } .never .scale { margin: 0; }
+}
+
+.away .live { display: none; }
+.uk { margin-top: 26px; max-width: 46em; padding: 14px 18px; border: 2px solid var(--ink); border-radius: 8px; }
+.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24em), 1fr)); gap: 26px clamp(28px, 5vw, 80px); margin-top: 22px; }
+.how p { margin-top: .35em; max-width: 34em; }
+h3 { margin: 0; font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
+footer p { max-width: 62em; } footer p + p { margin-top: .8em; }

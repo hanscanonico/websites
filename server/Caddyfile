@@ -26,6 +26,11 @@
 		reverse_proxy boats:8080
 	}
 
+	# what is on the air, for Any year now; this service sets its own headers too
+	handle_path /radio/* {
+		reverse_proxy radio:8080
+	}
+
 	root * /srv
 	encode zstd gzip
 
@@ -39,7 +44,7 @@
 	@pictures path *.webp *.jpg *.png
 	header @pictures Cache-Control "public, max-age=86400"
 	# pages, scripts and styles are checked again at each visit, so a new page never meets an old script
-	@rest not path *.woff2 *.ttf *.webp *.jpg *.png /boats/*
+	@rest not path *.woff2 *.ttf *.webp *.jpg *.png /boats/* /radio/*
 	header @rest Cache-Control "private, no-cache"
 
 	file_server {
@@ -47,7 +52,7 @@
 	}
 
 	handle_errors {
-		@data path /ground/* /boats/*
+		@data path /ground/* /boats/* /radio/*
 		handle @data {
 			header Access-Control-Allow-Origin *
 			header Cache-Control no-store

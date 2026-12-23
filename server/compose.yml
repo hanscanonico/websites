@@ -75,5 +75,25 @@ services:
       start_interval: 2s
     deploy: { resources: { limits: { memory: 640m } } }
 
+  # for Any year now: asks some three thousand radio stations what they are playing and looks up the year of the song
+  radio:
+    build: ./radio
+    restart: unless-stopped
+    logging: *logs
+    user: "${RUN_AS:-1000:1000}"
+    init: true
+    stop_grace_period: 20s
+    volumes: ["${RADIO:?folder for the radio's diary and its catalogue of songs}:/data"]
+    sysctls: { net.ipv4.tcp_rmem: "4096 16384 32768" } # a stream is only opened for its title: this halves what comes after it before the line is closed
+    networks: [edge]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+    deploy: { resources: { limits: { memory: 1g } } }
+
 networks:
   edge:

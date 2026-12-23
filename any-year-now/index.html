@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Any year now</title>
+<meta name="description" content="A radio whose dial shows years. Turn it to 1984 and you hear a real station, somewhere in the world, that is playing a song from 1984 right now.">
+<meta property="og:title" content="Any year now">
+<meta property="og:description" content="A radio whose dial shows years. Turn it to 1984 and you hear a real station, somewhere in the world, that is playing a song from 1984 right now.">
+<meta property="og:image" content="https://hanscanonico.github.io/websites/gallery/shots/any-year-now.webp">
+<meta name="theme-color" content="#1f5364">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='6' width='30' height='20' rx='5' fill='%23ea5c18'/%3E%3Crect x='4' y='9' width='24' height='7' rx='1.500' fill='%230c5238'/%3E%3Crect x='18' y='9' width='2' height='7' fill='%23fff'/%3E%3Ccircle cx='9' cy='21' r='3' fill='%23f7e6be'/%3E%3Ccircle cx='23' cy='21' r='3' fill='%23f7e6be'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="canonical" href="https://sites.vantage-ledger.com/any-year-now/">
+<script defer src="../gallery/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#wall">Skip the radio</a>
+<main>
+
+<section class="top" aria-labelledby="name">
+  <h1 class="unseen" id="name">Any year now</h1>
+  <div class="room" id="room">
+    <img id="pic" width="2400" height="900" alt="">
+    <canvas id="dial" role="slider" tabindex="0" aria-label="Year" aria-valuemin="1926" aria-valuemax="2026" aria-valuenow="1984"></canvas>
+    <div class="knob" id="vol" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><i></i></div>
+    <div class="knob" id="tune" aria-hidden="true"><i></i></div>
+    <div class="keys" id="keys" role="group" aria-label="The keys of the radio">
+      <button type="button" id="power" aria-pressed="false"><span>Switch on</span></button>
+      <button type="button" id="next"><span>Another song</span></button>
+      <button type="button" id="any"><span>Any year</span></button>
+      <button type="button" id="stay-year" aria-pressed="true"><span>Stay in 1984</span></button>
+      <button type="button" id="stay-station" aria-pressed="false"><span>Stay on station</span></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="year" id="year" aria-hidden="true">1984</p>
+    <div class="now">
+      <p class="song" id="song">Listening to the stations…</p>
+      <p class="who" id="who"></p>
+      <p class="where" id="where"></p>
+      <p class="do"><button type="button" class="go" id="go">Switch the radio on</button><button type="button" class="go" id="near" hidden></button><label class="tick" id="old" hidden><input type="checkbox" id="period">Sound like a radio of the time</label></p>
+    </div>
+    <p class="unseen" id="say" aria-live="polite"></p>
+  </div>
+</section>
+
+<div class="wall" id="wall" tabindex="-1">
+<p class="uk" id="uk" hidden>In the United Kingdom this radio only finds British stations. A court there decided in 2021 that a website may not send its listeners to foreign stations that have no licence for the country.</p>
+
+<section class="also" aria-labelledby="also-h">
+  <h2 id="also-h">On the air</h2>
+  <ul id="also"></ul>
+  <p><button type="button" class="go" id="more" hidden>Show them all</button></p>
+</section>
+
+<section class="live" aria-labelledby="bricks-h">
+  <h2 id="bricks-h">Every song on the air</h2>
+  <p class="lead" id="bricks-p">Each brick is a station somewhere that is playing a song, laid on the year the song came out. When the station goes on to its next song, the brick disappears and a new one falls in. Songs more than a hundred years old share the first pile. The strokes on the dial are the same piles in small.</p>
+  <div class="bricks" id="bricks"><canvas role="img" aria-label="Bricks piled up by year"></canvas><p class="tip" hidden></p></div>
+</section>
+
+<section class="pair live" aria-labelledby="wish-h">
+  <div>
+    <h2 id="wish-h">Wait for a song</h2>
+    <p class="lead">Name a song or an artist. As soon as a station begins to play it, the radio changes over by itself.</p>
+  </div>
+  <div class="wish">
+    <label for="wish">Song or artist</label>
+    <input id="wish" type="search" autocomplete="off" spellcheck="false" placeholder="Dancing Queen">
+    <p class="patient" id="patient" role="status" hidden></p>
+    <ul id="hits"></ul>
+  </div>
+</section>
+
+<section class="live" aria-labelledby="never-h" id="never-s" hidden>
+  <h2 id="never-h">Artists who are always on</h2>
+  <p class="lead" id="never-p"></p>
+  <ol class="never" id="never"></ol>
+</section>
+
+<section class="live" aria-labelledby="lands-h" id="lands-s" hidden>
+  <h2 id="lands-h">Where the radio is oldest</h2>
+  <p class="lead" id="lands-p"></p>
+  <div class="lands" id="lands"></div>
+  <p class="none" id="lands-no" role="status"></p>
+</section>
+
+<section class="live" aria-labelledby="xmas-h" id="xmas-s" hidden>
+  <h2 id="xmas-h">How much of it is Christmas</h2>
+  <p class="lead" id="xmas-p"></p>
+  <div class="xmas" id="xmas"></div>
+</section>
+
+<section aria-labelledby="how-h">
+  <h2 id="how-h">How it works</h2>
+  <div class="how">
+    <div><h3>Asking the stations</h3><p>A small computer keeps asking <span id="count">3,000</span> radio stations in <span id="lands-n">119</span> countries what they are playing. Most stations say so on a page of their own, some only inside the sound. It then looks the song up in MusicBrainz, an open encyclopedia of recorded music, and takes the year in which it first came out there. Of music from before 1960 the encyclopedia often knows only later records; then the year of the recording counts. Some stations with old records write the year themselves, and then that one counts.</p></div>
+    <div><h3>What you hear</h3><p>The sound comes straight from the station. Nothing is recorded or passed on here, so the station sees your internet address, just as it does on its own site. Titles often change a few seconds before the song does.</p></div>
+    <div><h3>Where it goes wrong</h3><p>About one title in three is not found: news, advertisements, and songs the encyclopedia does not have. A new version of an old song counts from the year of the new version. If the oldest record known is from years after the singer’s death, the song gets no year at all. And now and then a year is simply off.</p></div>
+    <div><h3>Who is missing</h3><p>Stations that do not say openly what they play, or that a secure page like this one cannot reach. Many of the large broadcasters are among them.</p></div>
+  </div>
+</section>
+
+</div>
+</main>
+<footer>
+  <p>The stations come from <a href="https://www.radio-browser.info/">Radio Browser</a> and <a href="https://laut.fm">laut.fm</a>, the years from <a href="https://musicbrainz.org/doc/MusicBrainz_Database/Download">MusicBrainz</a> (CC0), the towns and their time zones from <a href="https://www.geonames.org">GeoNames</a> (CC BY 4.0). The rule for British stations follows <a href="https://www.bailii.org/ew/cases/EWCA/Civ/2021/441.html">TuneIn v Warner Music and Sony Music</a>.</p>
+  <p>The ten radios never existed. They were modelled and rendered for this page in <a href="https://www.blender.org">Blender</a>, with wood, cloth and plaster from <a href="https://polyhaven.com">Poly Haven</a> (CC0). The lettering is <a href="https://fonts.google.com/specimen/Radio+Canada">Radio Canada</a>, drawn for the Canadian broadcaster; the years are set in Limelight, Oleo Script, Yesteryear, Outfit, Shrikhand, Michroma, Baloo 2, Comfortaa and Chango (all SIL Open Font License).</p>
+  <p><a class="home" href="../index.html">All the websites</a></p>
+</footer>
+<script src="skins.js"></script>
+<script src="air.js"></script>
+<script src="sound.js"></script>
+<script src="dial.js"></script>
+<script src="spare.js"></script>
+<script src="radio.js"></script>
+<script src="wall.js"></script>
+</body>
+</html>
