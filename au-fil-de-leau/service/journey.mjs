@@ -1,7 +1,7 @@
 // Finding the streams near a place, and telling a whole journey from one spot down to the sea: the line, the rivers, the banks, the towns and castles, the tributaries.
 import { width, LAKE, ABROAD, LINK } from './rivers.mjs';
 import { degrees, metres } from './lambert.mjs';
-import { sea } from './fleet.mjs';
+import { sea, base64 } from './boats.mjs';
 
 const CELL = 2000;
 /** adds to R what is needed to look things up on the map: long, spot, around, find, beyond, ups */
@@ -66,7 +66,7 @@ export function journey(R, water, i0, s0 = 0) {
   const calm = l => { const out = []; for (let k = 0; k < l.length; k++) { const stay = (l[k + 1]?.[0] ?? whole) - l[k][0]; if (k && stay < 3000 && k < l.length - 1 || out.at(-1)?.[1] === l[k][1]) continue; out.push(l[k]); } return out; }; // a river that is itself the border is not crossed at every bend
   R.info.gaugesAt ??= R.gauges.reduce((o, g, k) => ((o.get(g.at) || o.set(g.at, []).get(g.at)).push(k), o), new Map()); for (const [i, at] of onRoute) for (const k of R.info.gaugesAt.get(i) || []) { const g = R.gauges[k], r = water.read.get(g.code); if (at >= 0 && r) gauges.push([Math.round(at), g.name, +r[0].toPrecision(3), +g.mean.toPrecision(3), r[1]]); }
   for (let k = line.length - 2; k >= 2; k -= 2) { line[k] -= line[k - 2]; line[k + 1] -= line[k - 1]; } const way = water.way(i0, s0), used = new Set(lands.map(l => l[1]));
-  return { v: R.info.version, i: i0, s: Math.round(s0), lat: +at0[0].toFixed(5), lon: +at0[1].toFixed(5), start: here && [here.c[0], here.c[4], Math.round(here.d)], end: end.map(v => +v.toFixed(4)), sea: sea(...end), length: Math.round(whole), time: Math.round(way.t), read: water.at, line, ...cols, rivers, lands: calm(lands), landNames: Object.fromEntries([...used].map(k => [k, R.info.lands[k]])), lakes: lakes.filter(l => l[1] - l[0] > 250).map(([a, b, k]) => [a, b, ...R.info.lakes[k]]), things: kept.map(p => [p.m, p.kind, p.left ? 1 : 0, p.d, p.w, p.name, p.id]), joins, gauges, banks: Buffer.from(bytes(banks, 5)).toString('base64'), skies: Buffer.from(bytes(skies, 4)).toString('base64') };
+  return { v: R.info.version, i: i0, s: Math.round(s0), lat: +at0[0].toFixed(5), lon: +at0[1].toFixed(5), start: here && [here.c[0], here.c[4], Math.round(here.d)], end: end.map(v => +v.toFixed(4)), sea: sea(...end), length: Math.round(whole), time: Math.round(way.t), read: water.at, line, ...cols, rivers, lands: calm(lands), landNames: Object.fromEntries([...used].map(k => [k, R.info.lands[k]])), lakes: lakes.filter(l => l[1] - l[0] > 250).map(([a, b, k]) => [a, b, ...R.info.lakes[k]]), things: kept.map(p => [p.m, p.kind, p.left ? 1 : 0, p.d, p.w, p.name, p.id]), joins, gauges, banks: base64(bytes(banks, 5)), skies: base64(bytes(skies, 4)) };
 }
 /** [metres, then n small numbers] as records of 3 + n bytes, the distance in tens of metres */
 function bytes(l, n) { const out = []; for (let k = 0; k < l.length; k += n + 1) { const at = Math.round(l[k] / 10); out.push(at & 255, at >> 8 & 255, at >> 16, ...l.slice(k + 1, k + 1 + n)); } return out; }

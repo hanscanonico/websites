@@ -1,6 +1,7 @@
 // Finds a playwright-core and a headless Chromium, wherever this machine keeps them.
 import { createRequire } from 'node:module';
-import { existsSync, readdirSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
@@ -30,6 +31,16 @@ export function address(target) {
   if (/^https?:|^file:/.test(target)) return target;
   const p = path.resolve(target);
   return pathToFileURL(existsSync(path.join(p, 'index.html')) ? path.join(p, 'index.html') : p).href;
+}
+// A page that starts a module worker cannot be opened from the disk. This serves the repository to it, and whatever a test wants to stand in for: extra(path, query) => { type, body, status } or null
+const KINDS = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', woff2: 'font/woff2' };
+export async function serve(root, extra) {
+  const server = createServer(async (q, r) => {
+    const u = new URL(q.url, 'http://x'), own = await extra?.(u.pathname, u.searchParams); if (own) { r.writeHead(own.status || 200, { 'content-type': own.type || 'application/json' }).end(own.body); return; }
+    let file = path.join(root, decodeURIComponent(u.pathname)); if (!file.startsWith(root + path.sep)) { r.writeHead(404).end(); return; } if (file.endsWith(path.sep)) file += 'index.html';
+    try { const b = readFileSync(file); r.writeHead(200, { 'content-type': KINDS[path.extname(file).slice(1)] || 'application/octet-stream', 'content-length': b.length }).end(b); } catch { r.writeHead(404).end(); }
+  });
+  await new Promise(ok => server.listen(0, '127.0.0.1', ok)); return { base: `http://127.0.0.1:${server.address().port}`, close: () => { server.close(); server.closeAllConnections(); } };
 }
 // opens a page and keeps a list of everything that goes wrong on it
 export async function open(browser, url, { w, h, dpr = 1, dark = false, reduced = false, wait = 700, before }) {

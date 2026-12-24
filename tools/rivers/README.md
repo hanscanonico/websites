@@ -1,6 +1,6 @@
 # How the river data is made
 
-`server/boats/data/rivers.bin.br` holds every river of mainland France that has at least 3 km of water above it, joined into one network with a single way down to the sea from every point, and `au-fil-de-leau/carte.js` holds the map drawn on the page. Neither is written by hand: these steps make both. It takes about two minutes once everything is downloaded; the first time the heights, the maps and the monuments are asked for piece by piece, which takes much longer.
+`au-fil-de-leau/service/rivers.bin.gz` holds every river of mainland France that has at least 3 km of water above it, joined into one network with a single way down to the sea from every point, and `au-fil-de-leau/carte.js` holds the map drawn on the page. Neither is written by hand: these steps make both. It takes about two minutes once everything is downloaded; the first time the heights, the maps and the monuments are asked for piece by piece, which takes much longer.
 
 Put the downloads in a folder of your own and point to it: `export SOURCES=/path/to/sources`. Nothing in it belongs in the repository.
 

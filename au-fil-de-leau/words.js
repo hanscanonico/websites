@@ -1,4 +1,4 @@
-// French: articles, dates, numbers, and the connection to the service that keeps the boats.
+// French: articles, dates, numbers; the connection to the worker that knows the rivers; and the boats this browser keeps.
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], make = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...kids); return e; };
 /** the spaces French puts before its double punctuation, and real apostrophes */
@@ -39,21 +39,27 @@ const pond = (name, kind) => {
 const shore = s => (/^[AE]/.test(s) ? 'l’' : 'la ') + s;
 const Up = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-// ---- the service
-const BASE = window.BOATS || (location.hostname === 'sites.vantage-ledger.com' ? '/boats' : 'https://sites.vantage-ledger.com/boats');
+// ---- the rivers, which a worker of this page keeps (service/worker.mjs)
 const Service = {
-  late: 0, // how far the clock of this machine is off, in ms
-  async ask(path, body) {
-    let r; try { r = await fetch(BASE + path, { ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(20000) }); } catch (e) { throw Object.assign(new Error('no answer'), { status: 0 }); }
-    const d = await r.json().catch(() => null); if (!r.ok || !d) throw Object.assign(new Error(d?.error || 'broken'), { status: r.status }); if (d.now && path !== '/fleet') Service.late = d.now - Date.now(); return d;
+  late: window.BOATS?.late || 0, k: 0, waiting: new Map(), worker: null, broken: 0, // late: how far the clock is off, in ms, for a picture of another day and for the tests
+  loading: () => {}, // hears how much of the rivers has arrived, from 0 to 1
+  start() {
+    if (this.worker) return true; if (Date.now() - this.broken < 50e3) return false;
+    try { const w = this.worker = new Worker('service/worker.mjs', { type: 'module' }); w.onmessage = ({ data: { k, d, status, loading, broken } }) => { if (loading !== undefined) return this.loading(loading); if (broken) return this.fail(); const q = this.waiting.get(k); if (!q) return; this.waiting.delete(k); d ? q[0](d) : q[1](Object.assign(new Error('refused'), { status })); }; w.onerror = () => this.fail(); w.postMessage({ begin: window.BOATS || {} }); return true; } catch { this.fail(); return false; }
   },
+  /** nothing came: whoever waits is told so, and in a minute it may be tried again */
+  fail() { this.worker?.terminate(); this.worker = null; this.broken = Date.now(); for (const [, no] of this.waiting.values()) no(Object.assign(new Error('no answer'), { status: 0 })); this.waiting.clear(); },
+  ask(what, data) { return new Promise((ok, no) => { if (!this.start()) return no(Object.assign(new Error('no answer'), { status: 0 })); const k = ++this.k; this.waiting.set(k, [ok, no]); this.worker.postMessage({ k, what, data, now: Math.round(Service.now()) }); }); },
   now: () => Date.now() + Service.late,
-  boat: id => Service.ask('/boat/' + id), journey: (i, s) => Service.ask('/journey', { i, s }), fleet: () => Service.ask('/fleet'), mine: ids => Service.ask('/mine', { ids }), rivers: () => Service.ask('/rivers'), places: q => Service.ask('/places', { q }), near: (lat, lon) => Service.ask('/near', { lat, lon }), launch: d => Service.ask('/launch', d),
+  async boat(id, log = Mine.log(id)) { const b = await Service.ask('boat', { id, log }); if (b.log && Mine.get(b.id)) Mine.keep({ [b.id]: b.log }); return b; },
+  async mine() { const d = await Service.ask('mine', { boats: Mine.all().map(b => ({ id: b.id, log: Mine.log(b.id) })) }); Mine.keep(d.logs); return d; },
+  journey: (i, s) => Service.ask('journey', { i, s }), fleet: () => Service.ask('fleet'), rivers: () => Service.ask('rivers'), places: q => Service.ask('places', { q }), near: (lat, lon) => Service.ask('near', { lat, lon }), launch: d => Service.ask('launch', d),
 };
-const TIRED = 'Trop de demandes aujourd’hui depuis votre connexion. Revenez demain.';
-/** the boats folded in this browser; the drawing never leaves it */
+const MISSING = 'Les rivières n’ont pas pu être chargées.';
+/** the boats folded in this browser, with their drawing, and how far each has come. The first twenty signs of its address name a boat */
 const Mine = {
-  all() { try { return JSON.parse(localStorage.getItem('au-fil-de-leau') || '[]'); } catch { return []; } },
-  save(l) { for (;;) { try { localStorage.setItem('au-fil-de-leau', JSON.stringify(l)); return true; } catch { const k = l.findLastIndex(b => b.art); if (k < 0) return false; l = l.map((b, i) => i === k ? { ...b, art: undefined } : b); } } },
-  get: id => Mine.all().find(b => b.id === id), put(b) { const l = Mine.all().filter(o => o.id !== b.id); return Mine.save([b, ...l].slice(0, 40)); }, drop: id => Mine.save(Mine.all().filter(b => b.id !== id)),
+  read(k, none) { try { return JSON.parse(localStorage.getItem(k)) ?? none; } catch { return none; } }, write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+  all: () => Mine.read('au-fil-de-leau', []), save(l) { for (;;) { if (Mine.write('au-fil-de-leau', l)) return true; const k = l.findLastIndex(b => b.art); if (k < 0) return false; l = l.map((b, i) => i === k ? { ...b, art: undefined } : b); } },
+  get: id => Mine.all().find(b => b.id === id?.slice(0, 20)), put(b) { const l = Mine.all().filter(o => o.id !== b.id); return Mine.save([b, ...l].slice(0, 40)); }, drop: id => Mine.save(Mine.all().filter(b => b.id !== id)),
+  log: id => Mine.read('au-fil-de-leau-chemins', {})[id?.slice(0, 20)], keep(logs) { const l = { ...Mine.read('au-fil-de-leau-chemins', {}), ...logs }, own = new Set(Mine.all().map(b => b.id)); for (const k of Object.keys(l)) if (!own.has(k)) delete l[k]; Mine.write('au-fil-de-leau-chemins', l); },
 };

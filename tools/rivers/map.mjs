@@ -2,14 +2,14 @@
 // Writes au-fil-de-leau/carte.js. Coordinates: hundreds of metres in Lambert 93, from the lower left corner of the map, each point as a step from the one before.
 import fs from 'node:fs';
 import path from 'node:path';
-import { load } from '../data.mjs';
-import { index } from '../journey.mjs';
-import { metres } from '../lambert.mjs';
-import { MAPPED } from '../server.mjs';
-import { LINK } from '../rivers.mjs';
+import { load } from './format.mjs';
+import { index } from '../../au-fil-de-leau/service/journey.mjs';
+import { metres } from '../../au-fil-de-leau/service/lambert.mjs';
+import { MAPPED } from '../../au-fil-de-leau/service/service.mjs';
+import { LINK } from '../../au-fil-de-leau/service/rivers.mjs';
 
 const SOURCES = process.env.SOURCES || path.join(import.meta.dirname, 'sources'), here = import.meta.dirname, BOX = [60000, 6000000, 1300000, 7270000];
-const read = f => JSON.parse(fs.readFileSync(path.join(SOURCES, 'places', f))), R = index(load(path.join(here, '../data/rivers.bin.br')));
+const read = f => JSON.parse(fs.readFileSync(path.join(SOURCES, 'places', f))), R = index(load());
 /** Douglas and Peucker: leaves out the points nobody would miss; `keep` marks those that must stay */
 function thin(l, tol, keep = new Set()) { const n = l.length, on = new Uint8Array(n); on[0] = on[n - 1] = 1; for (const k of keep) on[k] = 1; const go = (a, b) => { if (b - a < 2) return; const [x, y] = l[a], dx = l[b][0] - x, dy = l[b][1] - y, L = Math.hypot(dx, dy); let far = 0, at = -1; for (let i = a + 1; i < b; i++) { const d = L ? Math.abs((l[i][0] - x) * dy - (l[i][1] - y) * dx) / L : Math.hypot(l[i][0] - x, l[i][1] - y); if (d > far) { far = d; at = i; } } if (far > tol) { on[at] = 1; go(a, at); go(at, b); } }; let p = 0; for (let i = 1; i < n; i++) if (on[i]) { go(p, i); p = i; } return on; }
 const small = v => Math.round(v / 100), steps = l => { const out = []; let x = 0, y = 0; for (const [a, b] of l) { const X = small(a - BOX[0]), Y = small(b - BOX[1]); if (out.length && X === x && Y === y) continue; out.push(X - x, Y - y); x = X; y = Y; } return out; };
@@ -31,5 +31,5 @@ const out = runs.map(r => { // pieces are joined by fours, one colour each: fine
   return [r.at, r.pieces.length, parts.map((_, k) => Math.round(10 * Math.log2(r.mean[Math.min(k * 4 + 2, r.mean.length - 1)]))), counts, X];
 }).sort((a, b) => Math.max(...a[2]) - Math.max(...b[2]));
 const size = l => { let a = 0; for (let k = 2; k < l.length; k += 2) a += l[k - 2] * l[k + 1] - l[k] * l[k - 1]; return Math.abs(a) / 2; }, lakes = R.shores.filter(o => size(o.l) > 1e6).map(({ l }) => { const p = []; for (let k = 0; k < l.length; k += 2) p.push([l[k], l[k + 1]]); const on = thin(p, 130, new Set([p.length >> 1])); return steps(p.filter((_, i) => on[i])); }).filter(l => l.length > 6);
-const text = `// The map of rivers behind the page, made by server/boats/build/map.mjs\n'use strict';\nconst CARTE = ${JSON.stringify({ v: R.info.version, n, box: BOX, home, away, lakes, runs: out })};\n`, to = path.join(here, '../../../au-fil-de-leau/carte.js'); fs.writeFileSync(to, text);
+const text = `// The map of rivers behind the page, made by tools/rivers/map.mjs\n'use strict';\nconst CARTE = ${JSON.stringify({ v: R.info.version, n, box: BOX, home, away, lakes, runs: out })};\n`, to = path.join(here, '../../au-fil-de-leau/carte.js'); fs.writeFileSync(to, text);
 console.log(n, 'pieces in', out.length, 'runs,', out.reduce((t, r) => t + r[4].length / 2, 0), 'points;', lakes.length, 'lakes,', lakes.reduce((t, r) => t + r.length / 2, 0), 'points; land', home.reduce((t, r) => t + r.length / 2, 0), '+', away.reduce((t, r) => t + r.length / 2, 0), 'points;', (text.length / 1000).toFixed(0), 'kB');

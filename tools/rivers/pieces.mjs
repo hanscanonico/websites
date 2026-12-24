@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import v8 from 'node:v8';
 import { SOURCES, WORK, say, lakes, degrees, metres, europe, plain, dug } from './read.mjs';
-import { neighbours, blend, LAKE, ABROAD, LINK, TIDE } from '../rivers.mjs';
+import { neighbours, blend, LAKE, ABROAD, LINK, TIDE } from '../../au-fil-de-leau/service/rivers.mjs';
 const { P, nx, ny, cost, way, W, names } = v8.deserialize(fs.readFileSync(path.join(WORK, 'network.bin'))), H = europe(), json = f => JSON.parse(fs.readFileSync(f));
 
 // ---- the pieces that matter: at least 3 km of river above their end. Stored stem by stem, the greatest first

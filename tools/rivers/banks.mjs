@@ -5,8 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import v8 from 'node:v8';
 import { SOURCES, WORK, say, png } from './read.mjs';
-import { LINK } from '../rivers.mjs';
-import { degrees } from '../lambert.mjs';
+import { LINK } from '../../au-fil-de-leau/service/rivers.mjs';
+import { degrees } from '../../au-fil-de-leau/service/lambert.mjs';
 const X0 = 90000, Y0 = 6040000, WIDE = 1160000, HIGH = 1080000, dir = path.join(SOURCES, 'ign'); fs.mkdirSync(dir, { recursive: true });
 const WMS = 'https://data.geopf.fr/wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&CRS=EPSG:2154&WIDTH=2320&HEIGHT=2160';
 async function sheet(name, query, a, b, w, h) { const f = path.join(dir, `${name}_${a}_${b}`); if (!fs.existsSync(f)) { const r = await fetch(`${WMS}${query}&BBOX=${X0 + a * w},${Y0 + b * h},${X0 + a * w + w},${Y0 + b * h + h}`, { signal: AbortSignal.timeout(120000) }); if (!r.ok || /xml/.test(r.headers.get('content-type'))) throw new Error(name + ' ' + r.status); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); say('fetched', name, a, b); } return f; }

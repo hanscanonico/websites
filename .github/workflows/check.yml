@@ -17,11 +17,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: node --test tools/seismometers/test.mjs
-  boats: # the service behind Au fil de l'eau: do all rivers lead to a sea, and do the boats drift as the water does?
+  rivers: # what Au fil de l'eau works out: do all rivers lead to a sea, and do the boats drift as the water does?
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -t boats server/boats && docker run --rm -v "$PWD:/repo:ro" boats node --test /repo/server/boats/test.mjs # in the container it runs in at home, with the same Node
+      - run: node --test tools/rivers/test.mjs
   radio: # the service behind Any year now: does it know the songs, and keep up with what is on the air?
     runs-on: ubuntu-latest
     steps:

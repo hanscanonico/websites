@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import vm from 'node:vm';
-import { launch, address, open, overflow } from './browser.mjs';
+import { launch, address, open, overflow, serve } from './browser.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const only = process.argv.slice(2);
@@ -23,8 +23,9 @@ for (const s of SITES) {
   if (!existsSync(path.join(root, 'tools/tests', s.slug + '.mjs'))) fails.push(`${s.slug}: no test`);
 }
 for (const slug of ['', ...folders].filter(s => !only.length || only.includes(s || 'gallery'))) {
-  const url = address(path.join(root, slug)), name = slug || 'gallery page', before = fails.length, began = Date.now();
+  const name = slug || 'gallery page', before = fails.length, began = Date.now();
   const file = path.join(root, 'tools/tests', slug + '.mjs'), test = slug && existsSync(file) ? await import(pathToFileURL(file).href) : null;
+  const web = test?.served && await serve(root, test.served), url = web ? `${web.base}/${slug}/` : address(path.join(root, slug)); // a page that needs a web server says so with `export const served`, and may answer some addresses itself
   const browser = await launch(test?.gl); // a test that needs WebGL says so with `export const gl = true`
   const look = async (w, h) => {
     const { ctx, page, problems } = await open(browser, url, { w, h, before: test?.before });
@@ -42,7 +43,7 @@ for (const slug of ['', ...folders].filter(s => !only.length || only.includes(s 
   // one page at a time: these pages animate, and several at once would swamp a small machine
   for (const [w, h] of [[1280, 800], [720, 900], [390, 844]]) fails.push(...await look(w, h));
   if (test) for (const w of [1280, 390]) fails.push(...await play(w));
-  await browser.close();
+  await browser.close(); web?.close?.();
   console.log(`${fails.length === before ? 'ok  ' : 'FAIL'}  ${name}  ${((Date.now() - began) / 1000).toFixed(0)} s`);
 }
 for (const f of fails) console.log('  ' + f);

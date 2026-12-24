@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import v8 from 'node:v8';
 import { SOURCES, WORK, say, degrees, metres } from './read.mjs';
-import { ABROAD, LINK, TIDE } from '../rivers.mjs';
+import { ABROAD, LINK, TIDE } from '../../au-fil-de-leau/service/rivers.mjs';
 const dir = path.join(SOURCES, 'places'); fs.mkdirSync(dir, { recursive: true });
 /** kind: Wikidata class, how near the river it must stand (metres), and whether every river in reach counts or only the one it was built on */
 export const KINDS = { commune: [null, 0], ville: [null, 0], chateau: ['Q751876', 900], pont: ['Q12280', 120, 1], cathedrale: ['Q2977', 1500], barrage: ['Q12323', 400, 1], abbaye: ['Q160742', 800], ecluse: ['Q105731', 150, 1], viaduc: ['Q181348', 150, 1], aqueduc: ['Q474', 150, 1], fort: ['Q57831', 900], grotte: ['Q35509', 500, 1], centrale: ['Q134447', 1800, 1], cascade: ['Q34038', 250, 1], moulin: ['Q44494', 130, 1] };

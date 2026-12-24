@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { degrees, metres } from '../lambert.mjs';
+import { degrees, metres } from '../../au-fil-de-leau/service/lambert.mjs';
 export const SOURCES = process.env.SOURCES || path.resolve('sources'); // where the downloads are, see README.md
 export const WORK = process.env.WORK || path.join(SOURCES, 'work'); fs.mkdirSync(WORK, { recursive: true });
 const began = Date.now(); export const say = (...a) => console.log(((Date.now() - began) / 1000).toFixed(1).padStart(6) + ' s ', ...a);
