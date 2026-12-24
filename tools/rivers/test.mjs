@@ -33,7 +33,7 @@ test('one gauge stuck in the sand does not dry out a valley', () => {
 });
 test('gauges are asked for a few minutes around each of the last full hours', async () => {
   const asked = [], real = globalThis.fetch; globalThis.fetch = async u => { asked.push(new URL(u).searchParams); return { ok: true, json: async () => ({ data: [{ code_site: 'A', resultat_obs: 1500, date_obs: '2026-12-22T14:00:00Z' }, { code_site: 'B', resultat_obs: null, date_obs: '2026-12-22T14:00:00Z' }] }) }; };
-  try { assert.deepEqual(await calm().fetchGauges(NOW + 17 * 60e3, 3), Array(3).fill(['A', 1.5, NOW])); assert.deepEqual(asked.map(p => p.get('date_debut_obs')), ['2026-12-22T13:58:00Z', '2026-12-22T12:58:00Z', '2026-12-22T11:58:00Z']); assert.equal(asked[0].get('date_fin_obs'), '2026-12-22T14:02:00Z'); } finally { globalThis.fetch = real; }
+  try { const heard = []; assert.deepEqual(await calm().fetchGauges(NOW + 17 * 60e3, 3, undefined, l => heard.push(l)), Array(3).fill(['A', 1.5, NOW])); assert.deepEqual(heard, Array(3).fill([['A', 1.5, NOW]]), 'each as it arrives'); assert.deepEqual(asked.map(p => p.get('date_debut_obs')), ['2026-12-22T13:58:00Z', '2026-12-22T12:58:00Z', '2026-12-22T11:58:00Z']); assert.equal(asked[0].get('date_fin_obs'), '2026-12-22T14:02:00Z'); } finally { globalThis.fetch = real; }
 });
 test('a boat drifts at the pace of the water, whatever the steps, and stops at the sea', () => {
   const w = calm(), from = spot(45.194, 5.722, "l'Isère"), way = w.way(from.i, from.s), a = launch(R, from, NOW), b = launch(R, from, NOW); move(R, w, a, NOW + 30 * HOUR); for (let t = 1; t <= 180; t++) move(R, w, b, NOW + t * 600e3); assert.equal(a.i, b.i); close(a.m, b.m, 1); assert.ok(a.m > 40e3 && a.m < 300e3); assert.equal(b.done, 0);

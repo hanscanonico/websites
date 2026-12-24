@@ -43,9 +43,10 @@ const Up = s => s.charAt(0).toUpperCase() + s.slice(1);
 const Service = {
   late: window.BOATS?.late || 0, k: 0, waiting: new Map(), worker: null, broken: 0, // late: how far the clock is off, in ms, for a picture of another day and for the tests
   loading: () => {}, // hears how much of the rivers has arrived, from 0 to 1
+  fresh: () => {}, // hears that all of today's readings are there
   start() {
     if (this.worker) return true; if (Date.now() - this.broken < 50e3) return false;
-    try { const w = this.worker = new Worker('service/worker.mjs', { type: 'module' }); w.onmessage = ({ data: { k, d, status, loading, broken } }) => { if (loading !== undefined) return this.loading(loading); if (broken) return this.fail(); const q = this.waiting.get(k); if (!q) return; this.waiting.delete(k); d ? q[0](d) : q[1](Object.assign(new Error('refused'), { status })); }; w.onerror = () => this.fail(); w.postMessage({ begin: window.BOATS || {} }); return true; } catch { this.fail(); return false; }
+    try { const w = this.worker = new Worker('service/worker.mjs', { type: 'module' }); w.onmessage = ({ data: { k, d, status, loading, broken, fresh } }) => { if (loading !== undefined) return this.loading(loading); if (broken) return this.fail(); if (fresh) return this.fresh(); const q = this.waiting.get(k); if (!q) return; this.waiting.delete(k); d ? q[0](d) : q[1](Object.assign(new Error('refused'), { status })); }; w.onerror = () => this.fail(); w.postMessage({ begin: window.BOATS || {} }); return true; } catch { this.fail(); return false; }
   },
   /** nothing came: whoever waits is told so, and in a minute it may be tried again */
   fail() { this.worker?.terminate(); this.worker = null; this.broken = Date.now(); for (const [, no] of this.waiting.values()) no(Object.assign(new Error('no answer'), { status: 0 })); this.waiting.clear(); },

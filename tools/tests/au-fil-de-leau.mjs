@@ -3,10 +3,10 @@
 import { load } from '../rivers/format.mjs';
 
 const ok = (v, m) => { if (!v) throw new Error(m); }, HOUR = 36e5, NOON = Date.parse('2027-06-14T10:00:00Z'), GAUGES = load().gauges; // noon in Paris
-let more = 1, silent = false, sky = 0;
+let more = 1, silent = false, slow = 0, sky = 0;
 /** stands in for Hub'Eau and for Open-Meteo. The gauges speak on the full hour, by the clock that the page asks with */
 export const served = (path, q) => {
-  if (path === '/hubeau') { if (silent) return { status: 503, body: '{}' }; const t = Date.parse(q.get('date_debut_obs')) + 120e3; return { body: JSON.stringify({ data: GAUGES.map((g, k) => ({ code_site: g.code, resultat_obs: g.mean * more * (.6 + k % 5 * .2) * 1000, date_obs: new Date(t).toISOString() })) }) }; }
+  if (path === '/hubeau') { if (silent) return { status: 503, body: '{}' }; if (slow && slow++ % 4 !== 2) return new Promise(ok => setTimeout(() => ok({ status: 503, body: '{}' }), 25e3)); const t = Date.parse(q.get('date_debut_obs')) + 120e3; return { body: JSON.stringify({ data: GAUGES.map((g, k) => ({ code_site: g.code, resultat_obs: g.mean * more * (.6 + k % 5 * .2) * 1000, date_obs: new Date(t).toISOString() })) }) }; }
   if (path === '/meteo') { sky++; return { body: JSON.stringify({ current: { temperature_2m: 21.3, weather_code: 1, cloud_cover: 30, wind_speed_10m: 2, wind_direction_10m: 270, visibility: 24140 } }) }; }
   return null;
 };
@@ -51,6 +51,7 @@ export default async (page, { w }) => {
   // things that go wrong, on a page of their own: the browser complains about them
   const other = await page.context().newPage(); await before(other); await other.goto(url + '#b=AAAAAAAAAAAA'); await ready(other); await says('#toast', /^Aucun bateau à cette adresse/, 'an unknown boat is unknown', other); await says('#state', /^Il (descend|traverse)/, 'and another one is shown', other);
   await other.evaluate(() => { Mine.save([...Mine.all(), { id: 'BBBBBBBBBBBB', n: 11, name: 4, paper: 2, t0: 1798000000000, seen: [1798000000000, 0] }]); location.hash = ''; }); await other.goto('about:blank'); await other.goto(url); await ready(other); await other.evaluate(() => crew()); ok(/perdu de vue/.test(await text('#own', other)), 'a boat of the old service is lost: ' + await text('#own', other)); await other.evaluate(() => document.querySelectorAll('#own button')[1].click()); await says('#toast', /^Votre bateau, .+, est perdu de vue : le service qui le suivait s’est arrêté/, 'and the page says why', other); ok(await other.evaluate(() => Mine.all().length) === 1, 'once');
+  slow = 1; const t = Date.now(); await other.evaluate(() => caches.delete('au-fil-de-leau')); await other.goto('about:blank'); await other.goto(url); await ready(other); ok(Date.now() - t < 11e3, `one of the four answers is enough to begin: ${Date.now() - t} ms`); await says('#gauges', /^2 \d\d\d stations de mesure relevées/, 'with its readings', other); slow = 0;
   silent = true; await other.evaluate(() => caches.delete('au-fil-de-leau')); await other.goto('about:blank'); await other.goto(url); await ready(other); await says('#gauges', /^Les débits du jour manquent/, 'without readings the rivers stay grey', other); await says('#state', /^Il (descend|traverse)/, 'and the boats go on', other); silent = false;
   await other.route('**/rivers.bin.gz', r => r.abort()); await other.goto('about:blank'); await other.goto(url); await ready(other); await says('#toast', /^Les rivières n’ont pas pu être chargées/, 'without the rivers the page says so', other); await says('#state', /^Le Tarn/, 'and shows a voyage worked out before', other);
   await other.unrouteAll({ behavior: 'ignoreErrors' }); await other.evaluate(() => { Service.broken = 0; return news(); }); await says('#state', /^Il (descend|traverse)/, 'until they arrive', other); await other.close();

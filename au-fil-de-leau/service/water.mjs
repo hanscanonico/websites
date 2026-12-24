@@ -21,10 +21,10 @@ export class Water {
   /** metres and seconds from a spot down to the sea, at today's speeds */
   way(i, s = 0) { const R = this.R; let m = -s, t = -s / this.speed(i), end = i; for (; i >= 0; i = R.next[i]) { m += R.len[i]; t += R.len[i] / this.speed(i); end = i; } return { m, t, end }; }
 
-  /** the latest flows in m3/s. Nearly every gauge reports on the full hour, so four minutes around each of the last hours tell as much as everything they sent, for a tenth of the work */
-  async fetchGauges(now = Date.now(), hours = 4, base = HUBEAU) {
+  /** the latest flows in m3/s. Nearly every gauge reports on the full hour, so four minutes around each of the last hours tell as much as everything they sent, for a tenth of the work. `heard` gets each of them as it arrives */
+  async fetchGauges(now = Date.now(), hours = 4, base = HUBEAU, heard = () => {}) {
     const full = Math.floor(now / 3600e3) * 3600e3, iso = t => new Date(t).toISOString().slice(0, 19) + 'Z';
     const one = async t => { const r = await fetch(`${base}?grandeur_hydro=Q&size=20000&sort=desc&fields=code_site,date_obs,resultat_obs&date_debut_obs=${iso(t - 120e3)}&date_fin_obs=${iso(t + 120e3)}`, { signal: AbortSignal.timeout(60000) }); if (!r.ok) throw new Error('Hub\'Eau answers ' + r.status); return (await r.json()).data.filter(o => o.code_site && o.resultat_obs !== null).map(o => [o.code_site, o.resultat_obs / 1000, Date.parse(o.date_obs)]); };
-    const got = (await Promise.allSettled(Array.from({ length: hours }, (_, k) => one(full - k * 3600e3)))).filter(g => g.status === 'fulfilled'); if (!got.length) throw new Error('no readings'); return got.flatMap(g => g.value);
+    const got = (await Promise.allSettled(Array.from({ length: hours }, (_, k) => one(full - k * 3600e3).then(l => { heard(l); return l; })))).filter(g => g.status === 'fulfilled'); if (!got.length) throw new Error('no readings'); return got.flatMap(g => g.value);
   }
 }

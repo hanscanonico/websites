@@ -101,7 +101,7 @@ Atlas.start({ watch: id => { $('#theatre').scrollIntoView({ block: 'center' }); 
 
 async function peek() { await example(); Service.late = window.EXAMPLE.boat.now - Date.now(); await absent(); $('#toast').textContent = ''; App.still = true; App.t = 11; App.at = window.EXAMPLE.peek; App.mode = 'look'; await document.fonts.ready; $('#curtain').style.transition = 'none'; words(); profile.draw(); scene.size(scene.w, scene.h, 1); picture(); }
 (async () => {
-  Service.loading = p => { if (!App.voyage) $('#curtainSay').textContent = p < 1 ? `Les rivières de France arrivent… ${num(Math.round(p * 100))}\u00a0%` : 'On lit le niveau des rivières…'; }; await Promise.race([document.fonts.load('900 20px "Londrina Solid"').then(() => document.fonts.load('700 20px Overlock')), wait(2500)]); card(); requestAnimationFrame(frame);
+  Service.fresh = () => { if (document.documentElement.dataset.peek) return; tint(); news(); }; Service.loading = p => { if (!App.voyage) $('#curtainSay').textContent = p < 1 ? `Les rivières de France arrivent… ${num(Math.round(p * 100))}\u00a0%` : 'On lit le niveau des rivières…'; }; await Promise.race([document.fonts.load('900 20px "Londrina Solid"').then(() => document.fonts.load('700 20px Overlock')), wait(2500)]); card(); requestAnimationFrame(frame);
   if (location.hash === '#peek') { document.documentElement.dataset.peek = '1'; await peek(); window.PEEK = true; } else { await first(); tint(); if (!App.absent && !Atlas.boats.length) crew().catch(() => {}); setInterval(news, 60e3); setInterval(() => { if (App.mode === 'live' && App.voyage && !document.hidden) { tell(); profile.move(App.voyage.now()); } }, 5000); }
   document.documentElement.dataset.ready = '1';
 })();
