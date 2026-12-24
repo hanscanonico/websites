@@ -1,7 +1,7 @@
 /* Newest first. b and i are the band's background and ink, taken from the site itself. */
 const SITES = [
   { slug: 'any-year-now', title: 'Any year now', date: '2026-12-23', b: '#ea5c18', i: '#35140a', w: 1600, h: 1000,
-    text: 'A radio whose dial shows years. Turn it to 1984 and you hear a real station, somewhere in the world, that is playing a song from 1984 at this moment. Some three thousand stations are on the dial, and every decade has a radio of its own.',
+    text: 'A radio whose dial shows years. Turn it to 1984 and you hear a real station, somewhere in the world, that is playing a song from 1984 at this moment. More than two thousand stations can be found on it, and every decade has a radio of its own.',
     alt: 'An orange plastic radio with a green dial marked from 1930 to 2020, in front of a brown and orange wallpaper of the seventies, beside a lava lamp' },
   { slug: 'the-sky-that-day', title: 'The sky that day', date: '2026-12-23', b: '#6e6e6e', i: '#fff', w: 1600, h: 1000,
     text: 'Name a place and a day since 1940, and a camera shows you its sky: the clouds from the weather records, the Sun, the Moon and the stars where they stood, over the real hills and houses. Take the picture, and it comes out on the paper of its time.',

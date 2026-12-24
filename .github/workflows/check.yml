@@ -22,11 +22,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: node --test tools/rivers/test.mjs
-  radio: # the service behind Any year now: does it know the songs, and keep up with what is on the air?
+  radio: # what Any year now makes of the words of the stations: does it read them, and does it know the songs?
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -t radio server/radio && docker run --rm -v "$PWD:/repo:ro" radio node --test /repo/server/radio/test.mjs
+      - run: node --test tools/radio/test.mjs
   site: # every site and the gallery, each in a job of its own, all at the same time
     needs: list
     runs-on: ubuntu-latest

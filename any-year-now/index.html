@@ -7,7 +7,7 @@
 <meta name="description" content="A radio whose dial shows years. Turn it to 1984 and you hear a real station, somewhere in the world, that is playing a song from 1984 right now.">
 <meta property="og:title" content="Any year now">
 <meta property="og:description" content="A radio whose dial shows years. Turn it to 1984 and you hear a real station, somewhere in the world, that is playing a song from 1984 right now.">
-<meta property="og:image" content="https://hanscanonico.github.io/websites/gallery/shots/any-year-now.webp">
+<meta property="og:image" content="https://sites.vantage-ledger.com/gallery/shots/any-year-now.webp">
 <meta name="theme-color" content="#1f5364">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='6' width='30' height='20' rx='5' fill='%23ea5c18'/%3E%3Crect x='4' y='9' width='24' height='7' rx='1.500' fill='%230c5238'/%3E%3Crect x='18' y='9' width='2' height='7' fill='%23fff'/%3E%3Ccircle cx='9' cy='21' r='3' fill='%23f7e6be'/%3E%3Ccircle cx='23' cy='21' r='3' fill='%23f7e6be'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -38,7 +38,7 @@
   <div class="card">
     <p class="year" id="year" aria-hidden="true">1984</p>
     <div class="now">
-      <p class="song" id="song">Listening to the stations…</p>
+      <p class="song" id="song"></p>
       <p class="who" id="who"></p>
       <p class="where" id="where"></p>
       <p class="do"><button type="button" class="go" id="go">Switch the radio on</button><button type="button" class="go" id="near" hidden></button><label class="tick" id="old" hidden><input type="checkbox" id="period">Sound like a radio of the time</label></p>
@@ -56,40 +56,27 @@
   <p><button type="button" class="go" id="more" hidden>Show them all</button></p>
 </section>
 
-<section class="live" aria-labelledby="bricks-h">
-  <h2 id="bricks-h">Every song on the air</h2>
-  <p class="lead" id="bricks-p">Each brick is a station somewhere that is playing a song, laid on the year the song came out. When the station goes on to its next song, the brick disappears and a new one falls in. Songs more than a hundred years old share the first pile. The strokes on the dial are the same piles in small.</p>
-  <div class="bricks" id="bricks"><canvas role="img" aria-label="Bricks piled up by year"></canvas><p class="tip" hidden></p></div>
+<section aria-labelledby="bricks-h">
+  <h2 id="bricks-h">One evening on the air</h2>
+  <p class="lead" id="bricks-p"></p>
+  <div class="bricks" id="bricks"><canvas role="img" aria-label="Bricks piled up by year. The tallest piles are those of 2024 to 2026. From 1980 on there are about 25 bricks for every year, before 1960 only a few."></canvas><p class="tip" hidden></p></div>
 </section>
 
-<section class="pair live" aria-labelledby="wish-h">
-  <div>
-    <h2 id="wish-h">Wait for a song</h2>
-    <p class="lead">Name a song or an artist. As soon as a station begins to play it, the radio changes over by itself.</p>
-  </div>
-  <div class="wish">
-    <label for="wish">Song or artist</label>
-    <input id="wish" type="search" autocomplete="off" spellcheck="false" placeholder="Dancing Queen">
-    <p class="patient" id="patient" role="status" hidden></p>
-    <ul id="hits"></ul>
-  </div>
-</section>
-
-<section class="live" aria-labelledby="never-h" id="never-s" hidden>
+<section aria-labelledby="never-h">
   <h2 id="never-h">Artists who are always on</h2>
   <p class="lead" id="never-p"></p>
   <ol class="never" id="never"></ol>
 </section>
 
-<section class="live" aria-labelledby="lands-h" id="lands-s" hidden>
+<section aria-labelledby="lands-h">
   <h2 id="lands-h">Where the radio is oldest</h2>
   <p class="lead" id="lands-p"></p>
   <div class="lands" id="lands"></div>
   <p class="none" id="lands-no" role="status"></p>
 </section>
 
-<section class="live" aria-labelledby="xmas-h" id="xmas-s" hidden>
-  <h2 id="xmas-h">How much of it is Christmas</h2>
+<section aria-labelledby="xmas-h">
+  <h2 id="xmas-h">How much of it was Christmas</h2>
   <p class="lead" id="xmas-p"></p>
   <div class="xmas" id="xmas"></div>
 </section>
@@ -97,10 +84,11 @@
 <section aria-labelledby="how-h">
   <h2 id="how-h">How it works</h2>
   <div class="how">
-    <div><h3>Asking the stations</h3><p>A small computer keeps asking <span id="count">3,000</span> radio stations in <span id="lands-n">119</span> countries what they are playing. Most stations say so on a page of their own, some only inside the sound. It then looks the song up in MusicBrainz, an open encyclopedia of recorded music, and takes the year in which it first came out there. Of music from before 1960 the encyclopedia often knows only later records; then the year of the recording counts. Some stations with old records write the year themselves, and then that one counts.</p></div>
-    <div><h3>What you hear</h3><p>The sound comes straight from the station. Nothing is recorded or passed on here, so the station sees your internet address, just as it does on its own site. Titles often change a few seconds before the song does.</p></div>
-    <div><h3>Where it goes wrong</h3><p>About one title in three is not found: news, advertisements, and songs the encyclopedia does not have. A new version of an old song counts from the year of the new version. If the oldest record known is from years after the singer’s death, the song gets no year at all. And now and then a year is simply off.</p></div>
-    <div><h3>Who is missing</h3><p>Stations that do not say openly what they play, or that a secure page like this one cannot reach. Many of the large broadcasters are among them.</p></div>
+    <div><h3>Asking the stations</h3><p>When you switch the radio on, your browser asks stations what they are playing: first those that play a lot from the year you want, ten at a time, until it has found a few songs. This page knows 2,377 stations in 111 countries that can be asked. Most say what they are playing on a small page of their own, some only inside the sound.</p></div>
+    <div><h3>Finding the year</h3><p>What a station writes is compared with a list of more than 300,000 songs and their years. The list was made on 23 and 24 December 2026: for 28 hours a small computer listened to 3,000 stations and looked every song up in MusicBrainz, an open encyclopedia of recorded music. It took the year in which the song first came out there. Of music from before 1960 the encyclopedia often knows only later records; then the year of the recording counts. Some stations with old records write the year themselves, and then that one counts.</p></div>
+    <div><h3>What you hear</h3><p>The sound comes straight from the station. Nothing is recorded or passed on here, so the station you hear and those your browser asks see your internet address, just as they do on their own sites. Until you switch the radio on, nobody is asked. Titles often change a few seconds before the song does.</p></div>
+    <div><h3>Where it goes wrong</h3><p>About every second title is not found: news, advertisements, and songs that were not on the air on those two days, among them everything that is newer. A new version of an old song counts from the year of the new version. If the oldest record known is from years after the singer’s death, the song gets no year at all. And now and then a year is simply off.</p></div>
+    <div><h3>Who is missing</h3><p>Stations that do not say openly what they play, that do not let other pages ask, or that a secure page like this one cannot reach. Many of the large broadcasters are among them.</p></div>
   </div>
 </section>
 
@@ -112,6 +100,8 @@
   <p><a class="home" href="../index.html">All the websites</a></p>
 </footer>
 <script src="skins.js"></script>
+<script src="evening.js"></script>
+<script src="songs.js"></script>
 <script src="air.js"></script>
 <script src="sound.js"></script>
 <script src="dial.js"></script>

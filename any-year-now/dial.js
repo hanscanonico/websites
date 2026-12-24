@@ -1,4 +1,4 @@
-// The dial: a printed card with a hundred years on it. The strokes at the bottom show how many stations are playing each year at this moment, the names are artists on the air,
+// The dial: a printed card with a hundred years on it. The strokes at the bottom show how many stations were playing each year on one evening, the names are artists of that evening and those found on the air since,
 // each at the year of the song, as the towns once stood on the dials of radios. Wide screens get one long scale, phones three short ones.
 const Dial = (() => {
   const cv = document.getElementById('dial'), c = cv.getContext('2d'), sheet = document.createElement('canvas'), q = sheet.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -13,8 +13,8 @@ const Dial = (() => {
 
   /** which names have room, and where. A name that is there already keeps its place. */
   function arrange() {
-    const P = parts(), by = new Map(); q.setTransform(1, 0, 0, 1, 0, 0); q.font = font(P.size, 500); for (const o of songs) { const key = o.a + '|' + o.y, old = by.get(key); if (old) old.n++; else by.set(key, { key, name: o.a, y: o.y + ((o.m || 6.5) - .5) / 12, year: o.y, n: 1 }); }
-    const old = new Map(names.map(n => [n.key, n])), list = [...by.values()], seen = new Set(), rows = bands().map(() => Array.from({ length: P.rows }, () => [])), out = [], t = performance.now(); for (const n of list) n.rank = (old.has(n.key) ? 1e6 : 0) + (fame.get(n.name) || 0) * 3 + n.n * 2 + (n.year < 1950 ? 60 : 0) + (n.name.length < 12 ? 2 : 0); list.sort((a, b) => b.rank - a.rank || (a.key < b.key ? -1 : 1));
+    const P = parts(), by = new Map(); q.setTransform(1, 0, 0, 1, 0, 0); q.font = font(P.size, 500); for (const o of songs) { const key = o.a + '|' + o.y, old = by.get(key); if (old) old.n++; else by.set(key, { key, live: !!o.t, name: o.a, y: o.y + ((o.m || 6.5) - .5) / 12, year: o.y, n: 1 }); }
+    const old = new Map(names.map(n => [n.key, n])), list = [...by.values()], seen = new Set(), rows = bands().map(() => Array.from({ length: P.rows }, () => [])), out = [], t = performance.now(); for (const n of list) n.rank = (n.live ? 2e6 : old.has(n.key) ? 1e6 : 0) + (fame.get(n.name) || 0) * 3 + n.n * 2 + (n.year < 1950 ? 60 : 0) + (n.name.length < 12 ? 2 : 0); list.sort((a, b) => b.rank - a.rank || (a.key < b.key ? -1 : 1));
     for (const n of list) { if (seen.has(n.name) || n.name.length > 24) continue; const w = q.measureText(n.name).width, x = X(n.y), k = band(n.y), dot = P.size * .42, flip = x + dot + w > W - pad() * .6, from = flip ? x - dot - w : x - 2, to = flip ? x + 2 : x + dot + w; if (from < pad() * .6 || w > W * (tall ? .42 : .17)) continue; const was = old.get(n.key), order = was && was.row < P.rows ? [was.row, ...rows[k].keys()] : [...rows[k].keys()].map(r => (r + n.year) % P.rows), row = order.find(r => rows[k][r].every(([a, b]) => to + P.size * .7 < a || from - P.size * .7 > b)); if (row === undefined) continue; rows[k][row].push([from, to]); seen.add(n.name); out.push({ ...n, x, k, row, flip, dot, born: was ? was.born : t }); }
     names = out;
   }
@@ -44,6 +44,6 @@ const Dial = (() => {
   new ResizeObserver(() => requestAnimationFrame(size)).observe(cv); document.fonts?.ready.then(() => { arrange(); redo(); });
   return { at, size, get tall() { return tall; }, get names() { return names.map(n => n.name); }, place: y => { const r = cv.getBoundingClientRect(); return [r.left + X(y), r.top + (band(y) + .5) * high()]; },
     skin(s) { skin = s; redo(); document.fonts?.load(font(20, s.weight || 600, s.face), '1930').then(l => { if (l.length && skin === s) redo(); }, () => {}); }, to(y, hold = false) { const turned = Math.floor(y) !== Math.floor(year); year = y; held = hold; if (turned) redo(); else ask(); }, ghost(y) { if (ghost !== y) { ghost = y; ask(); } }, light(v) { lamp = v; ask(); },
-    /** the songs on the air at this moment */
-    air(list) { songs = list; count = new Map(); for (const o of list) count.set(o.y, (count.get(o.y) || 0) + 1); const v = [...count.values()].sort((a, b) => b - a); peak = Math.max(6, v[2] || 1); arrange(); redo(); }, fame(m) { fame = m; names = []; arrange(); redo(); } };
+    /** the songs of the evening, and those that have been found on the air */
+    air(list, live) { songs = [...live, ...list]; count = new Map(); for (const o of list) count.set(o.y, (count.get(o.y) || 0) + 1); const v = [...count.values()].sort((a, b) => b - a); peak = Math.max(6, v[2] || 1); arrange(); redo(); }, fame(m) { fame = m; names = []; arrange(); redo(); } };
 })();
