@@ -65,7 +65,7 @@ window.Stage = (() => {
   function clockOn(dt) {
     if (S.kind === 'live') {
       const goal = Math.min(live.now(), live.edge()); // when nothing new comes, the pins hold still where they are
-      if (!entered && live.edge() > 0) { entered = true; S.t = calm.matches ? goal : Math.max(live.source.reel.from * 4 + 90, goal - 960); }
+      if (!entered && live.edge() > 0) { entered = true; S.t = calm.matches ? goal : Math.max(live.source.reel.from * 4 + 90, goal - 720); }
       if (goal - S.t > 1200) S.t = goal - 900; const behind = goal - S.t; S.rush = behind > (S.rush ? 3 : 120); S.speed = behind > 2 ? clamp(behind / (S.rush ? 2.3 : 5), 1, 80) : 1; S.t = Math.min(goal, S.t + dt * S.speed);
     }
     else if (S.playing) { S.t += dt * S.speed; const end = S.source.live ? Math.min(S.until || Infinity, live.now(), live.edge()) : S.source.to; if (S.t >= end) { S.t = end; S.playing = false; panel(); } }
@@ -97,13 +97,13 @@ window.Stage = (() => {
   // ---- words
   const LOCAL = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), HM = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
   const text = (el, s) => { if (el.textContent !== s) el.textContent = s; }, since = s => { const m = Math.floor(Math.abs(s) / 60), h = Math.floor(m / 60), x = Math.floor(Math.abs(s) % 60); return m ? (h ? `${h} h ` : '') + `${m % 60} min ${String(x).padStart(2, '0')} s` : `${x} second${x === 1 ? '' : 's'}`; }, big = s => s.charAt(0).toUpperCase() + s.slice(1);
-  const where = q => { const m = q[2].match(/^(\d+) km ([NESW]+) of (.+)$/); if (!m) return q[2]; const W = { N: 'north', S: 'south', E: 'east', W: 'west', NE: 'north-east', NW: 'north-west', SE: 'south-east', SW: 'south-west' }; return `${m[1]} km ${W[m[2]] || W[m[2].slice(-2)] || m[2]} of ${m[3]}`; };
+  const where = q => { const m = q[2].match(/^(\d+) km ([NESW]+) of (.+)$/); if (!m) return q[2].replace(/^(North|South|East|West|Off|Near)(?=[a-z]* (of|the) )/, w => w.toLowerCase()); const W = { N: 'north', S: 'south', E: 'east', W: 'west', NE: 'north-east', NW: 'north-west', SE: 'south-east', SW: 'south-west' }; return `${m[1]} km ${W[m[2]] || W[m[2].slice(-2)] || m[2]} of ${m[3]}`; };
   function talk() {
     if (S.busy || S.kind === 'rest') return;
     if (S.kind === 'live') {
-      const el = $('state'); if (live.state === 'waiting') return; if (live.state === 'off') return text(el, 'The recorder can’t be reached right now, so the pins stand still. The earthquakes below play all the same.');
-      if (live.state === 'late') return text(el, 'The recorder has stopped for the moment. This is the last thing it heard.');
-      const all = pins.filter(s => s.swing === s.swing && !S.source.mute.has(s.i)).map(s => s.swing).sort((a, b) => a - b), mid = all[all.length >> 1]; if (!all.length) return text(el, 'No instrument was sending at this moment.'); if (S.rush) return text(el, `${all.length} instruments are sending. First the last quarter of an hour, quickly.`); if (live.now() - live.edge() > 30) return text(el, 'Nothing new has come from the recorder for a moment, so the pins hold still.');
+      const el = $('state'); if (live.state === 'waiting') return; if (live.state === 'off') return text(el, 'The seismometers can’t be reached right now, so the pins stand still. The ten big earthquakes below play all the same.');
+      if (live.state === 'late') return text(el, 'Nothing new is coming from the seismometers at the moment. This is the last thing they sent.');
+      const all = pins.filter(s => s.swing === s.swing && !S.source.mute.has(s.i)).map(s => s.swing).sort((a, b) => a - b), mid = all[all.length >> 1]; if (!all.length) return text(el, 'No instrument was sending at this moment.'); if (S.rush) return text(el, `${all.length} instruments are sending. First the last twelve minutes, quickly.`); if (live.now() - live.edge() > 30) return text(el, 'Nothing new has come for a moment, so the pins hold still.');
       const q = live.quakes.find(q => q[1] >= 5.5 && live.now() - q[3] > 0 && live.now() - q[3] < 7200); S.near = q || null;
       text(el, `${all.length} instruments are sending. ` + (q ? `The waves of a magnitude ${q[1].toFixed(1)}, ${where(q)}, are still on their way round the planet.` : mid < .5 ? `It is quiet: half of the pins move by less than ${say(mid)}, ${like(mid)}.` : `Half of the pins move by more than ${say(mid)}, ${like(mid)}. Something is shaking the planet.`));
       if (q && S.you) { const a = arrivals(q, S.you.p), t = live.now() + Ground.LAG - q[3], next = [['first waves', a.first], ['second waves', a.second], ['slow waves', a.front]].find(w => w[1] > t); el.append(next ? ` The ${next[0]} pass under ${S.you.name} in ${since(next[1] - t)}.` : ` They have passed under ${S.you.name}.`); }
@@ -124,7 +124,7 @@ window.Stage = (() => {
   }
   /** the first part is read out when it changes; the second changes all the time and is not */
   const caption = (now, more = '') => { text($('phase'), now); text($('moves'), more); };
-  function panel() { const q = S.quake; if (q) { text($('qmag'), `Magnitude ${q[1].toFixed(1)}`); text($('qplace'), `${S.source.title || where(q)}, ${DAY.format(q[3] * 1000)}, ${HM.format(q[3] * 1000)}\u00a0UTC`); } else { text($('qmag'), 'Earlier'); text($('qplace'), 'From the recorder’s own archive'); $('clock').textContent = ''; delete $('clock').dataset.a; caption(''); } $('play').classList.toggle('stopped', !S.playing); $('play').ariaLabel = S.playing ? 'Pause' : 'Play'; for (const r of document.getElementsByName('speed')) r.checked = +r.value === S.speed; }
+  function panel() { const q = S.quake; if (q) { text($('qmag'), `Magnitude ${q[1].toFixed(1)}`); text($('qplace'), `${S.source.title || where(q)}, ${DAY.format(q[3] * 1000)}, ${HM.format(q[3] * 1000)}\u00a0UTC`); } else { text($('qmag'), 'Earlier'); text($('qplace'), 'From the last hour and a half'); $('clock').textContent = ''; delete $('clock').dataset.a; caption(''); } $('play').classList.toggle('stopped', !S.playing); $('play').ariaLabel = S.playing ? 'Pause' : 'Play'; for (const r of document.getElementsByName('speed')) r.checked = +r.value === S.speed; }
 
   // ---- the strip of paper along the bottom: the planet's restlessness, or the record of one pin
   const pen = paper.getContext('2d'); let back = null, span = [0, 1], backKey = '';
@@ -143,21 +143,21 @@ window.Stage = (() => {
   function strip(fresh) {
     if (!S.source || S.kind === 'rest') return; const { r, w, h } = sheetSize(), gut = Math.max(18, Math.min(56, innerWidth * .04)), x0 = gut, x1 = w - gut, W = x1 - x0; let key; const own = S.kind === 'live' && S.chosen && S.pick >= 0;
     if (own) { const now = live.now(); span = [Math.max(S.source.reel.from * 4 + 4, now - 3600), now]; key = ['own', w, h, S.pick, Math.floor(now / 4)].join(); }
-    else if (S.kind === 'live') { const now = live.now(), hours = 24; span = [now - hours * 3600, now]; key = 'live' + w + h + Math.floor(now / 60) + (live.pulse?.minute.mid.length || 0) + live.quakes.length + live.state; }
+    else if (S.kind === 'live') { const now = live.now(); span = [now - 5400, now]; key = 'live' + w + h + Math.floor(now / 60) + (live.pulse?.minute.mid.length || 0) + live.quakes.length + live.state; }
     else { span = S.source.live ? S.window || [S.t - 1800, S.t + 1800] : [S.source.from, S.source.to]; key = ['take', w, h, S.pick, S.source.slug, span[0], S.source.reel.pieces.size, S.you?.name].join(); }
     const head = $('stripName').parentNode, roof = () => head.offsetTop + head.offsetHeight + 9;
     if (fresh || key !== backKey || !back) {
       backKey = key; back ||= document.createElement('canvas'); back.width = paper.width; back.height = paper.height; const c = back.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, w, h); c.font = '500 14px Geologica, sans-serif'; c.fillStyle = ink; c.textBaseline = 'alphabetic';
       const X = t => x0 + (t - span[0]) / (span[1] - span[0]) * W, foot = h - 26;
-      if (S.kind === 'live' && !own) text($('stripName'), 'How restless the whole planet has been, over the last day'); else if (S.pick >= 0) { const s = S.source.stations[S.pick], a = S.quake && !own ? arrivals(S.quake, pins[S.pick].p) : null; let top = 0; for (let k = Math.ceil(span[0] / 4); k <= span[1] / 4; k++) { const v = Math.abs(S.source.reel.at(S.pick, k)); if (v > top) top = v; } text($('stripName'), `${big(s.name)}${a ? `, ${far(a.km)} away` : ''}. Largest swing ${say(top)}${own ? ` in the last ${Math.round((span[1] - span[0]) / 60)} minutes` : ''}.`); }
+      if (S.kind === 'live' && !own) text($('stripName'), 'How restless the whole planet has been, over the last hour and a half'); else if (S.pick >= 0) { const s = S.source.stations[S.pick], a = S.quake && !own ? arrivals(S.quake, pins[S.pick].p) : null; let top = 0; for (let k = Math.ceil(span[0] / 4); k <= span[1] / 4; k++) { const v = Math.abs(S.source.reel.at(S.pick, k)); if (v > top) top = v; } text($('stripName'), `${big(s.name)}${a ? `, ${far(a.km)} away` : ''}. Largest swing ${say(top)}${own ? ` in the last ${Math.round((span[1] - span[0]) / 60)} minutes` : ''}.`); }
       const top = roof();
-      const hour = (own ? [120, 300, 600] : S.kind === 'live' ? [3, 6, 12].map(n => n * 3600) : [600, 1800, 3600]).find(n => n / (span[1] - span[0]) * W > 74) || 7200; c.globalAlpha = .8; c.font = '400 13px Geologica, sans-serif'; c.textAlign = 'center';
+      const hour = (own ? [120, 300, 600] : S.kind === 'live' ? [600, 900, 1800] : [600, 1800, 3600]).find(n => n / (span[1] - span[0]) * W > 74) || 7200; c.globalAlpha = .8; c.font = '400 13px Geologica, sans-serif'; c.textAlign = 'center';
       if (S.quake && S.kind === 'take') { for (let t = 0; t < span[1] - S.quake[3]; t += hour) { const x = X(S.quake[3] + t); c.fillRect(x, foot, 1, 5); if (t) c.fillText(t % 3600 ? (t >= 3600 ? Math.floor(t / 3600) + ' h ' + t % 3600 / 60 : t / 60 + ' min') : t / 3600 + ' h', x, h - 7); else { star(c, x, h - 12, 7); c.fillStyle = '#ffe619'; c.fill(); c.strokeStyle = ink; c.lineWidth = 1.4; c.stroke(); c.fillStyle = ink; } } }
-      else { const z = -new Date(span[1] * 1000).getTimezoneOffset() * 60; for (let t = Math.ceil((span[0] + z) / hour) * hour - z; t < span[1]; t += hour) { const x = X(t); if (x < x0 + 20 || x > x1 - 26) continue; c.fillRect(x, foot, 1, 5); c.fillText(new Date(t * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), x, h - 7); } if (S.kind === 'live') { c.textAlign = 'right'; c.fillText('now', x1, h - 7); } }
+      else { const z = -new Date(span[1] * 1000).getTimezoneOffset() * 60; for (let t = Math.ceil((span[0] + z) / hour) * hour - z; t < span[1]; t += hour) { const x = X(t); if (x < x0 + 20 || x > x1 - (S.kind === 'live' ? 52 : 26)) continue; c.fillRect(x, foot, 1, 5); c.fillText(new Date(t * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), x, h - 7); } if (S.kind === 'live') { c.textAlign = 'right'; c.fillText('now', x1, h - 7); } }
       c.globalAlpha = 1; c.textAlign = 'left';
       if (S.kind === 'live' && !own) {
         const p = live.pulse?.minute, H = foot - top - 16; if (p?.mid.length) { const y = v => foot - clamp((Math.log10(Math.max(v, .01)) + 1.7) / 3.7, 0, 1) * H, area = (a, style) => { c.beginPath(); let on = false, px = 0; a.forEach((v, i) => { const x = X(p.t0 + i * 60 + 30); if (v == null || x < x0) { if (on) { c.lineTo(px, foot); on = false; } return; } if (!on) c.moveTo(x, foot); c.lineTo(x, y(v)); px = x; on = true; }); if (on) c.lineTo(px, foot); c.fillStyle = style; c.fill(); }; area(p.top, '#b9c4d2'); area(p.mid, ink); }
-        c.fillStyle = ink; if (live.first && live.first > span[0] + 1800) { const x = X(live.first); c.globalAlpha = .75; c.textAlign = 'right'; if (x > x0 + 230) c.fillText(`Recording began ${new Date(live.first * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`, x - 12, foot - 14); c.globalAlpha = 1; c.textAlign = 'left'; }
+        c.fillStyle = ink;
         for (const q of live.quakes) { if (q[1] < 5 || q[3] < span[0] || q[3] > span[1]) continue; const x = X(q[3]), s = 4 + (q[1] - 5) * 3.5; star(c, x, top + 2, s + 1); c.fillStyle = '#ffe619'; c.fill(); c.strokeStyle = ink; c.lineWidth = 1.3; c.stroke(); c.fillStyle = ink; if (q[1] >= 5.5) c.fillText(q[1].toFixed(1), x + s + 4, top + 7); }
       } else if (S.pick >= 0) {
         const a = S.quake && !own ? arrivals(S.quake, pins[S.pick].p) : null; if (a) {
@@ -179,20 +179,26 @@ window.Stage = (() => {
 
   // ---- going somewhere in time
   let calls = 0;
-  async function replay(t, quake = null, minutes = 40) {
-    const mine = ++calls;
-    S.window = quake ? [quake[3] - 180, quake[3] + minutes * 60] : [t - 600, t + minutes * 60 - 600]; S.until = S.window[1]; live.hold = S.window; use(live.source, { t, speed: 60, quake }); S.kind = 'take'; await Ground.archive(S.window[0] - 60, Math.min(S.window[1] + 60, live.now()), () => { backKey = ''; }); if (mine !== calls) return; S.chosen = false; choose(); strip(true); if (quake) listeners.forEach(f => f('take'));
+  function replay(t, quake = null, minutes = 40) {
+    calls++; S.busy = false; S.window = quake ? [quake[3] - 180, quake[3] + minutes * 60] : [t - 600, t + minutes * 60 - 600]; S.until = S.window[1]; live.hold = S.window; use(live.source, { t, speed: 60, quake }); S.kind = 'take'; S.chosen = false; choose(); strip(true); if (quake) listeners.forEach(f => f('take'));
   }
-  /** an earthquake that our own recorder has heard */
-  const shake = q => { history.replaceState(null, '', '#' + q[0]); return replay(q[3] - 60, q, 130); };
+  /** any earthquake: from the last hour and a half as the stations sent it, otherwise out of the archive */
+  const shake = q => { history.replaceState(null, '', '#' + q[0]); return live.source && live.first && q[3] > live.first + 60 ? replay(q[3] - 60, q, 130) : earlier(q); };
+  /** out of the archive the stations come in one after the other; when most are there, it plays */
+  async function earlier(q) {
+    const mine = ++calls, here = () => mine === calls, words = S.kind === 'take' && S.source ? $('phase') : $('state'); let s = null, on = false; S.busy = true; if (words.id === 'phase') caption(''); text(words, 'Asking the archive who was recording at that time.');
+    const came = () => { if (!s || !here()) return; backKey = ''; if (on) { if (s.done) listeners.forEach(f => f('take')); return; } if (!s.done && s.there < s.asked * .55) return caption(`${s.there} of ${s.asked} stations have sent their recordings.`); if (!s.there) return caption('The archive has sent nothing. Try again in a few minutes.'); on = true; S.busy = false; S.playing = true; panel(); S.chosen = false; choose(); strip(true); listeners.forEach(f => f('take')); };
+    try { s = await Ground.recall(q, came); } catch { if (here()) { text(words, 'The archive doesn’t answer at the moment. Try again in a few minutes.'); setTimeout(() => { if (here()) S.busy = false; }, 6000); } return null; }
+    if (!here()) return s; use(s, { t: q[3] - 45, speed: 60, quake: q, playing: false }); text($('stripName'), 'The recordings are on their way.'); panel(); came(); return s;
+  }
   async function play(slug, title) {
     const mine = ++calls, words = S.kind === 'take' && S.source ? $('phase') : $('state'); if (words.id === 'phase') caption(''); if (!window.REC?.[slug]) { S.busy = true; text(words, 'Fetching the recording.'); } let s;
     try { s = await Ground.take(slug); } catch { S.busy = false; text(words, 'The recording didn’t arrive. Check the connection and try again.'); S.busy = true; setTimeout(() => { S.busy = false; }, 6000); return null; } S.busy = false; if (mine !== calls) return s; s.title = title; S.chosen = false; history.replaceState(null, '', '#' + slug); use(s, { t: s.quake[3] - 45, speed: 60 }); listeners.forEach(f => f('take')); return s; }
-  function home() { calls++; if (!live.source) { S.source = null; off(); return; } history.replaceState(null, '', location.pathname + location.search); entered = true; live.hold = null; S.quake = null; S.home = null; use(live.source); S.kind = 'live'; S.t = Math.min(live.now(), live.edge()); $('stage').classList.remove('taking'); $('nowSay').hidden = false; $('takeSay').hidden = true; strip(true); talk(); }
+  function home() { calls++; S.busy = false; if (!live.source) { S.source = null; off(); return; } history.replaceState(null, '', location.pathname + location.search); entered = true; live.hold = null; S.quake = null; S.home = null; use(live.source); S.kind = 'live'; S.t = Math.min(live.now(), live.edge()); $('stage').classList.remove('taking'); $('nowSay').hidden = false; $('takeSay').hidden = true; strip(true); talk(); }
 
-  /** when the recorder can't be reached: the globe with the pins of the latest recording, at rest */
+  /** when the seismometers can't be reached: the globe with the pins of the latest recording, at rest */
   async function off() {
-    text($('state'), 'The recorder can’t be reached right now, so the pins stand still. The earthquakes below play all the same.'); text($('stripName'), 'The strip of paper stays empty until the recorder answers.'); if (S.source) return;
+    text($('state'), 'The seismometers can’t be reached right now, so the pins stand still. The ten big earthquakes below play all the same.'); text($('stripName'), 'The strip of paper stays empty until they answer.'); if (S.source) return;
     const s = await Ground.take(LIBRARY[0].slug).catch(() => null); if (!s || S.source) return; use(s, { t: s.quake[3] - 100, playing: false }); S.kind = 'rest'; S.quake = S.home = null; $('stage').classList.remove('taking'); $('nowSay').hidden = false; $('takeSay').hidden = true; if (S.pick >= 0) pins[S.pick].picked = false; S.pick = -1;
   }
   /** one fixed moment, for the gallery's picture */

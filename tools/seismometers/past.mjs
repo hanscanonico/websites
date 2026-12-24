@@ -1,5 +1,5 @@
 // Turns the archived records of an earthquake into a recording the page can play, through the same filters as the live ones.
-//   node server/ground/past.mjs <usgs event id> <slug> [minutes=150] [kilometres between stations=125] [most stations=700]
+//   node tools/seismometers/past.mjs <usgs event id> <slug> [minutes=150] [kilometres between stations=125] [most stations=700]
 // Writes solid-ground/rec/<slug>.js, a script because pages opened from a disk may not fetch files.
 import { named } from './names.mjs';
 import fs from 'node:fs';

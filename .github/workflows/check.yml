@@ -1,8 +1,6 @@
 name: Check
 on:
-  pull_request:
   push:
-    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -14,11 +12,11 @@ jobs:
       - uses: actions/checkout@v7
       - id: sites
         run: echo "sites=$(node tools/check.mjs --list)" >> "$GITHUB_OUTPUT"
-  ground: # the recorder behind Solid ground: does it read, filter and pack rightly?
+  seismometers: # what Solid ground makes of the signals: does it read, filter and pack them rightly?
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: node --test server/ground/test.mjs
+      - run: node --test tools/seismometers/test.mjs
   boats: # the service behind Au fil de l'eau: do all rivers lead to a sea, and do the boats drift as the water does?
     runs-on: ubuntu-latest
     steps:

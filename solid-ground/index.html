@@ -31,7 +31,7 @@
   <div class="panel">
     <h1 id="title" aria-label="Solid ground"></h1>
     <div class="say" id="nowSay">
-      <p class="lead">Each pin is a seismometer. It rises and sinks with the ground it stands on, <span id="lag">about three minutes ago</span>.</p>
+      <p class="lead">Each pin is a seismometer. It rises and sinks with the ground it stands on, <span id="lag">about seven minutes ago</span>.</p>
       <p class="state" id="state">Calling the seismometers.</p>
       <p class="acts"><button class="go" id="watch" type="button">Watch the last big earthquake</button></p>
       <p class="which" id="which"></p>
@@ -107,7 +107,8 @@
     <div class="head"><p class="age"><b>J</b>Jurassic, 143 to 201 million years ago</p><h2>How this works</h2></div>
     <div class="prose">
       <h3>From the rock to this page</h3>
-      <p>Universities and earthquake services all over the world run these seismometers and send out what they measure, all the time and to everybody. A small computer listens to 877 of them day and night, works out how far each place has risen or sunk and writes it down every four seconds. That takes it about three minutes. Most of that is waiting: to tell a slow movement of the ground from the drift of an instrument, it has to know what comes next.</p>
+      <p>Universities and earthquake services all over the world run these seismometers and let everybody listen. EarthScope, in the United States, collects their signals and passes them on. Your own browser asks for 441 of them, first for the last twenty minutes and then for everything new, and works out how far each place has risen or sunk. No other computer stands in between.</p>
+      <p>Most stations send a parcel only every four or five minutes. And to tell a slow movement of the ground from the drift of an instrument, the page has to know what comes next. That is why it plays seven and a half minutes behind the present.</p>
       <h3>What the pins leave out</h3>
       <p>They show movements that take between 14 and 80 seconds. The quick shaking that breaks houses is not among them, and it fades within a few hundred kilometres. Close to a strong earthquake many instruments are pushed beyond their range, so the pins there can be wrong or missing. An instrument that is much louder than all its neighbours is left out until it calms down.</p>
       <h3>How large it really is</h3>
@@ -128,10 +129,10 @@
     <div class="head"><p class="age"><b>T</b>Triassic, 201 to 252 million years ago</p><h2>Where it comes from</h2></div>
     <div class="prose">
       <h3>The ground</h3>
-      <p>The live signals come from <a href="https://www.earthscope.org/data/">EarthScope</a>, <a href="https://geofon.gfz.de/">GEOFON</a> in Potsdam, <a href="https://seismology.resif.fr/">Epos-France</a>, <a href="https://www.orfeus-eu.org/">ORFEUS</a>, <a href="https://www.geonet.org.nz/">GeoNet</a> in New Zealand and <a href="http://auspass.edu.au/">AusPass</a> in Australia. The recordings of earlier earthquakes were made from EarthScope’s archive, with the same filter.</p>
+      <p>The live signals and the recordings of earlier earthquakes come from <a href="https://www.earthscope.org/data/">EarthScope</a>. Your browser asks for them directly, so EarthScope sees your internet address, as any website does. The ten great earthquakes come with this page; they were made from the same archive, with the same filter.</p>
       <details><summary>The networks behind the pins</summary><ul class="nets" id="nets"></ul><p class="small">Some of the earlier recordings also use temporary networks, set up for a few months or years.</p></details>
       <h3>The earthquakes</h3>
-      <p>Places, times, magnitudes and most of the figures are from the <a href="https://earthquake.usgs.gov/">US Geological Survey</a>. The dead and missing of 2011 are Japan’s <a href="https://www.nippon.com/en/japan-data/h01917/">official count</a>, those of 2004 the <a href="https://www.ungeneva.org/en/news-media/news/2024/12/101707/indian-ocean-tsunami-anniversary-call-safeguard-future-generations">United Nations’</a>. On the rarer facts: <a href="https://news.ucsc.edu/2013/09/deep-earthquake/">the deep earthquake of 2013</a>, <a href="https://www.usgs.gov/publications/11-april-2012-east-indian-ocean-earthquake-triggered-large-aftershocks-worldwide">what followed the one of 2012</a>, and <a href="https://pubs.usgs.gov/publication/70236647">the waves of Hunga Tonga</a>.</p>
+      <p>Places, times, magnitudes and most of the figures are from the <a href="https://earthquake.usgs.gov/">US Geological Survey</a>, which your browser asks directly too. The dead and missing of 2011 are Japan’s <a href="https://www.nippon.com/en/japan-data/h01917/">official count</a>, those of 2004 the <a href="https://www.ungeneva.org/en/news-media/news/2024/12/101707/indian-ocean-tsunami-anniversary-call-safeguard-future-generations">United Nations’</a>. On the rarer facts: <a href="https://news.ucsc.edu/2013/09/deep-earthquake/">the deep earthquake of 2013</a>, <a href="https://www.usgs.gov/publications/11-april-2012-east-indian-ocean-earthquake-triggered-large-aftershocks-worldwide">what followed the one of 2012</a>, and <a href="https://pubs.usgs.gov/publication/70236647">the waves of Hunga Tonga</a>.</p>
       <h3>The map</h3>
       <p>Rocks on land from <a href="https://macrostrat.org/">Macrostrat</a> (CC BY 4.0), the age of the sea floor from <a href="https://doi.org/10.1029/2020GC009214">Seton and others, 2020</a>, relief and coasts from <a href="https://www.naturalearthdata.com/">Natural Earth</a>, towns from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). The colours of the ages are those of the <a href="https://stratigraphy.org/chart">International Commission on Stratigraphy</a>.</p>
       <h3>The rest</h3>
@@ -142,6 +143,8 @@
 </footer>
 <script src="box.js"></script>
 <script src="travel.js"></script>
+<script src="stations.js"></script>
+<script src="ear.js"></script>
 <script src="live.js"></script>
 <script src="flat.js"></script>
 <script src="globe.js"></script>

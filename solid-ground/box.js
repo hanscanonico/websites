@@ -1,5 +1,5 @@
 'use strict';
-// Reads the recordings: gzipped, a small JSON head and then sixteen-bit numbers, written by server/ground/box.mjs. Heights come out in micrometres.
+// Reads the recordings: gzipped, a small JSON head and then sixteen-bit numbers. Heights come out in micrometres.
 window.Box = (() => {
   const TABLE = Float32Array.from({ length: 65536 }, (_, i) => { const q = i > 32767 ? i - 65536 : i; return q === -32768 ? NaN : .02 * Math.sinh(q / 32); }); // even steps up to 0.02 micrometres, then steps of three per cent
   async function open(bytes) {
@@ -24,6 +24,8 @@ window.Box = (() => {
       }
       this.from = Math.min(this.from, k0); this.to = Math.max(this.to, k0 + steps - 1);
     }
+    /** one height, at step k */
+    put(i, k, v) { const S = Reel.SPAN, p = Math.floor(k / S); let a = this.pieces.get(p); if (!a) this.pieces.set(p, a = new Float32Array(this.n * S).fill(NaN)); a[i * S + k - p * S] = v; if (k < this.from) this.from = k; if (k > this.to) this.to = k; }
     at(i, k) { const p = Math.floor(k / Reel.SPAN), a = this.pieces.get(p); return a ? a[i * Reel.SPAN + k - p * Reel.SPAN] : NaN; }
     /** the height at a moment, in seconds, on a smooth line through the readings */
     height(i, t) {
