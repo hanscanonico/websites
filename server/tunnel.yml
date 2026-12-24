@@ -11,4 +11,6 @@ ingress:
     service: http://soleil:8080
   - hostname: vulgo.vantage-ledger.com # and for the repository hanscanonico/vulgo
     service: http://vulgo:8080
+  - hostname: fenetre.vantage-ledger.com # and for the repository hanscanonico/cote-fenetre
+    service: http://fenetre:8080
   - service: http_status:404
