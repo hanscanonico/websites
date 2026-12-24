@@ -1,44 +1,25 @@
 #!/bin/sh
-# Once per machine: a timer that keeps the checkout and the containers up to date, and one that makes the radio's catalogue of songs anew every month.
+# Once per machine: a timer that keeps the checkout and the tunnel up to date.
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"
 units="$HOME/.config/systemd/user"
 mkdir -p "$units"
 cat > "$units/websites-update.service" <<EOF
 [Unit]
-Description=Update the websites from GitHub
+Description=Update the tunnel from GitHub
 [Service]
 Type=oneshot
 ExecStart=$here/update
 EOF
 cat > "$units/websites-update.timer" <<EOF
 [Unit]
-Description=Look for new websites every two minutes
+Description=Look for a new tunnel file every two minutes
 [Timer]
 OnBootSec=1min
 OnUnitInactiveSec=2min
 [Install]
 WantedBy=timers.target
 EOF
-cat > "$units/websites-renew.service" <<EOF
-[Unit]
-Description=Make the catalogue of songs for the radio anew
-[Service]
-Type=oneshot
-Nice=15
-IOSchedulingClass=idle
-ExecStart=$here/radio/renew
-EOF
-cat > "$units/websites-renew.timer" <<EOF
-[Unit]
-Description=A new catalogue of songs on the 20th of every month
-[Timer]
-OnCalendar=*-*-20 02:30
-RandomizedDelaySec=2h
-Persistent=true
-[Install]
-WantedBy=timers.target
-EOF
 systemctl --user daemon-reload
-systemctl --user enable --now websites-update.timer websites-renew.timer
+systemctl --user enable --now websites-update.timer
 "$here/update" --now

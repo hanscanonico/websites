@@ -1,8 +1,8 @@
 # Websites
 
-One website after another, built by Claude in an open-ended loop: https://sites.vantage-ledger.com/ (and a copy at https://hanscanonico.github.io/websites/)
+One website after another, built by Claude in an open-ended loop: https://sites.vantage-ledger.com/
 
-Each folder is one finished site, in plain HTML, CSS and JavaScript. There is no build step, and opening a site's `index.html` from disk works too. Most pages need nothing from elsewhere; the live ones ask free public services or the computer at home, and say so when they get no answer.
+Each folder is one finished site, in plain HTML, CSS and JavaScript. There is no build step, and opening a site's `index.html` from disk works too. Most pages need nothing from elsewhere; a few ask free public services, and say so when they get no answer.
 
 ## Adding a site
 
@@ -16,15 +16,11 @@ The page also needs these two lines before `</head>`: a `canonical` link to its 
 
 ## Where it runs
 
-The collection is served from a computer at home, at https://sites.vantage-ledger.com/. `server/` holds everything for that: a web server (Caddy) that serves this folder as it is, and a Cloudflare tunnel, so no port is open. A timer looks at the main branch every two minutes and updates the machine (`server/update`); GitHub has no way in. To set up another machine: clone, put the tunnel's keys in `~/.config/websites/.cloudflared`, run `server/install`, and then `server/radio/renew`, without which the radio knows no years.
+GitHub Pages publishes the main branch at https://sites.vantage-ledger.com/; the file `CNAME` holds that address.
 
-`server/ground` is the recorder behind Solid ground. It listens to 877 seismometers on six public servers, turns their signals into movements of the ground and writes small files, about 22 MB a day, which the web server hands out at `/ground/`. They are kept in `~/.local/share/websites/ground`. `node --test server/ground/test.mjs` checks the reading, the filters and the packing. By hand: `choose.mjs` picks the stations, `names.mjs` tidies their names, `past.mjs` makes a recording of an earlier earthquake and `shelf.mjs` the list of those.
+Three pages used to have a service behind them, on a computer at home: a recorder that listened to 877 seismometers for Solid ground, the keeper of the paper boats for Au fil de l'eau, and one that asked three thousand radio stations what they were playing for Any year now. They were switched off on 24 December 2026, and the pages get by with what they carry themselves. The code is still in `server/ground`, `server/boats` and `server/radio`.
 
-`server/boats` keeps the paper boats of Au fil de l'eau and answers the page at `/boats/`. It knows every river of mainland France with at least 3 km of water above it, and its way to the sea; it reads about 2,100 river gauges twice an hour and moves every boat with the water. It remembers when and where each boat was put in, how far it has come, its paper and its name, in `~/.local/share/websites/boats`: nothing about the person, but the place may be close to their home. So the list of boats that everybody can read leaves a visitor’s boat out for its first kilometres and never says when or where it started; only its link does. `node --test server/boats/test.mjs` checks it, and `server/boats/build/README.md` tells how the rivers were put together.
-
-`server/radio` is the service behind Any year now, at `/radio/`. It asks some three thousand radio stations what they are playing: it reads the public status page of each, about when its song should be over (for sixty with very old records, the title inside the stream), and looks the song up in a catalogue of first releases made from the MusicBrainz tables. It knows what is on the air now, counts years, countries and artists, and keeps two months of titles in `~/.local/share/websites/radio`; it records no sound and writes down nothing about the people who listen. (It tells the page whether a request comes from the United Kingdom, for the rule below.) About once a day it compares the title in each stream with the one on the status page, and leaves out stations that say one thing and play another. `node --test server/radio/test.mjs` checks it. `server/radio/renew` makes the catalogue anew from this month's tables, tries it on songs whose years are known, and puts it in place; a timer runs it on the 20th of every month, and a new machine needs it once by hand. Whoever runs a station decides where its address leads, so the service only follows protected addresses on the open internet.
-
-GitHub Pages publishes the same files, as a spare. There too, Solid ground, Au fil de l'eau and Any year now ask the computer at home. Without it, the radio falls back on stations that play little else than one decade.
+The rest of `server/` is a Cloudflare tunnel for other sites, each from a repository of its own, that do run on that computer. A timer looks at the main branch every two minutes and starts the tunnel anew when `server/tunnel.yml` has changed (`server/update`); GitHub has no way in, and no port is open. To set up another machine: clone, put the tunnel's keys in `~/.config/websites/.cloudflared` and run `server/install`.
 
 Visits are counted with PostHog, without cookies, by the few lines in `gallery/count.js`. Nothing is counted on your own computer, in the tests, or for people whose browser asks not to be tracked.
 

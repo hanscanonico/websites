@@ -1,8 +1,6 @@
 tunnel: 7338fd63-182e-4594-aeed-5e0c030142c2
 credentials-file: /keys/7338fd63-182e-4594-aeed-5e0c030142c2.json
 ingress:
-  - hostname: sites.vantage-ledger.com
-    service: http://web:8080
   - hostname: neans.vantage-ledger.com # a site of its own, in the repository hanscanonico/neans; it joins this network
     service: http://neans:8080
   - hostname: papillon.vantage-ledger.com # the same, for the repository hanscanonico/papillon

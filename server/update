@@ -3,10 +3,8 @@
 # GitHub never talks to this computer, which matters for a public repository. `server/update --now` also starts everything.
 set -eu
 cd "$(dirname "$0")/.."
-export KEYS="${KEYS:-$HOME/.config/websites/.cloudflared}" DATA="${DATA:-$HOME/.local/share/websites/ground}" BOATS="${BOATS:-$HOME/.local/share/websites/boats}" RADIO="${RADIO:-$HOME/.local/share/websites/radio}" RUN_AS="$(id -u):$(id -g)"
+export KEYS="${KEYS:-$HOME/.config/websites/.cloudflared}" RUN_AS="$(id -u):$(id -g)"
 export TUNNEL_SUM="$(cksum < server/tunnel.yml | tr ' ' -)" # the tunnel only reads its file when it starts, so a new file makes it a new container
-export BUILDX_NO_DEFAULT_ATTESTATIONS=1 # with them, every build is a new image, and the recorder would be restarted for nothing
-mkdir -p "$DATA/out" "$BOATS" "$RADIO"
 exec 9>"${TMPDIR:-/tmp}/websites-update.lock"
 flock -n 9 || exit 0
 
@@ -23,19 +21,14 @@ if [ "${1:-}" != "--now" ]; then
   [ -z "$(find .git/failed -mmin -20 2>/dev/null)" ] || exit 0
 fi
 
-compose() { docker compose -f server/compose.yml "$@"; }
-# the pages come first: a service that will not start must not hold them back
 ok=yes
-compose up -d web cloudflared || ok=
-said="$(compose exec -T web caddy reload --config /srv/server/Caddyfile 2>&1)" || { ok=; echo "$said"; }
-compose up -d --build --remove-orphans --wait --wait-timeout 300 || ok=
-curl -fsS -o /dev/null http://127.0.0.1:8140/up || ok=
+docker compose -f server/compose.yml up -d --remove-orphans || ok=
 if [ -z "$ok" ]; then
   rm -f .git/running
   touch .git/failed
-  echo "something did not start"
+  echo "the tunnel did not start"
   exit 1
 fi
 rm -f .git/failed
 git rev-parse HEAD > .git/running
-echo "serving"
+echo "the tunnel is up"
